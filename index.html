@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ARM TAG (real) (free) (no virus)</title>
+<meta name="claude:search" content="ARM TAG is a deliberately terrible, zero-budget arm-swinging tag game full of bugs made on purpose. Play tag against box people named Gary in a big silly world, collect all 22 bugs, and open a mod menu with 30 mods that all work and never help, like a fly, an aimbot for trees and a server that crashes from the sky. Huge pixels, Comic Sans, bad beeping music. Works in a VR headset through WebXR, or with keyboard, mouse or touch. A gorilla-style locomotion fan game, joke game and physics sandbox.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive; color: #ff0; user-select: none; -webkit-user-select: none; touch-action: none; }
+  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #hud { position: fixed; top: 6px; left: 8px; font-size: 15px; line-height: 1.25; text-shadow: 2px 2px 0 #f0f; pointer-events: none; white-space: pre; }
+  #status { position: fixed; top: 6px; right: 8px; font-size: 22px; font-weight: bold; text-shadow: 2px 2px 0 #000; pointer-events: none; text-align: right; }
+  #watermark { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%) rotate(-12deg); font-size: 5vw; color: rgba(255,255,255,.22); pointer-events: none; white-space: nowrap; font-family: Arial, sans-serif; }
+  #ad { position: fixed; right: 8px; top: 44px; background: #ff0; color: #f00; border: 5px dashed #0ff; font: 12px "Times New Roman", serif; padding: 3px 6px; text-align: center; transform: rotate(3deg) scaleX(1.15); transform-origin: right; pointer-events: none; }
+  #hud { transform: scaleX(.86) rotate(-1deg); transform-origin: left top; }
+  #status { letter-spacing: -1px; transform: scaleY(1.35); transform-origin: right top; }
+  #hurt { position: fixed; inset: 0; background: #c00; opacity: 0; pointer-events: none; }
+  #toasts { position: fixed; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; max-width: 80vw; }
+  .toast { background: #c0c0c0; color: #000; border: 2px outset #fff; padding: 3px 8px; font: 13px "Times New Roman", serif; }
+  .toast b { color: #c00; }
+  #menu { position: fixed; inset: 0; background: repeating-linear-gradient(45deg, #00f 0 22px, #00d 22px 44px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 12px; overflow: auto; }
+  #bFlat { transform: rotate(1.5deg) translateX(14px); } #bVR { transform: rotate(-2deg) translateX(-9px); }
+  #menu h1 { margin: 0; font-size: min(11vw, 64px); color: #0f0; text-shadow: 4px 4px 0 #f00; transform: scaleX(1.3) rotate(-2deg); }
+  #menu p { margin: 0; font-size: 15px; color: #fff; max-width: 560px; }
+  #menu small { color: #ff0; }
+  button { font-family: inherit; font-size: 20px; padding: 8px 18px; background: #0f0; color: #00f; border: 4px ridge #f0f; cursor: pointer; }
+  button:disabled { background: #888; color: #444; cursor: not-allowed; }
+  #touch { position: fixed; right: 10px; bottom: 10px; display: none; grid-template-columns: auto; gap: 8px; }
+  #touch button { font-size: 18px; opacity: .8; }
+  #mods, .mods2 { position: fixed; left: max(8px, min(24vw, 230px)); top: 50%; transform: translateY(-50%) rotate(-1.2deg); display: none; image-rendering: pixelated; }
+  #mods { cursor: pointer; } .mods2 { pointer-events: none; }
+  @media (orientation: portrait) { #mods, .mods2 { left: 8px; } }
+  @media (max-height: 520px) { #touch { grid-template-columns: auto auto; } }
+  @media (max-width: 340px) { #touch button { padding-left: 4px; padding-right: 4px; } }
+  #menu { justify-content: flex-start; } #menu > :first-child { margin-top: auto; } #menu > :last-child { margin-bottom: auto; }
+  #xhair { position: fixed; left: 68%; top: 60%; font: bold 80px/1 Arial, sans-serif; color: #f00; text-shadow: 3px 3px 0 #000; pointer-events: none; display: none; }
+  #hd { position: fixed; right: 10px; top: 112px; font: italic bold 40px/1 Arial, sans-serif; color: #fff; background: #00f; border: 4px outset #ff0; padding: 2px 8px; transform: rotate(-6deg); pointer-events: none; display: none; }
+  @media (max-height: 520px) { #hd { right: 214px; } }
+  @media (max-width: 340px) { #hd { top: 88px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"></div>
+<div id="status"></div>
+<div id="watermark">UNREGISTERED TRIAL VERSION</div>
+<div id="hurt"></div>
+<div id="toasts"></div>
+<div id="ad">CONGRATULASHUNS!! you are the <b>1st</b> visitor<br><s>click here</s> (link broken)</div>
+<div id="touch"><button id="bMusic">MUSIK</button><button id="bBug">BUG</button><button id="bMods">MODS</button><button id="bFlop">FLOP</button><button id="bShove">SHOVE</button><button id="bRun">RUN</button><button id="bWalk">WALK</button><button id="bJump">JMUP</button></div>
+<div id="xhair">+</div>
+<div id="hd">HD</div>
+<canvas id="mods" width="260" height="330" role="img" aria-label="mod menu (not useful)"></canvas>
+<div id="menu">
+  <h1>ARM TAG</h1>
+  <p><small>(real) (free) (no virus) &mdash; total budget: $0.00 &mdash; NOW WITH BUGS&trade; AND A MOD MENU&trade;</small></p>
+  <p>its tag. you move with ur arms. everyone else is named gary. dont be IT. it is full of bugs. we know. <b>find all 22 of them.</b> there is also a mod menu. it has 30 mods and none of them help.</p>
+  <button id="bVR" disabled>checking for vr...</button>
+  <button id="bFlat">PLAY ON BORING FLAT SCREEN</button>
+  <p id="vrNote"></p>
+  <p><b>VR:</b> ur arms are long now so they reach the floor. slap the floor and push to move. touch a gary to tag him, hit him hard to make him fall over. hold grip or trigger to grab balls and crates and throw them. squeeze both empty hands for a second to flop over on purpose. in the lake, paddle with ur hands to swim. press A, B, X or Y for the <b>mod menu</b>, then poke it with ur other hand.<br>
+     <b>flat screen:</b> WASD + mouse, SHIFT = sprint (you get tired), SPACE = jmup, or climb up a ledge if you face one. CLICK = shove, R = flop over, V = watch your ragdoll from behind, M = make the music stop, B = make a bug happen, <b>N = mod menu.</b> in the lake you swim. phone: drag to look, buttons in the corner.</p>
+  <p><small>graphics by: nobody &bull; music by: also nobody &bull; physics by: a guy who read half a wikipedia page &bull; QA by: you, right now</small></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const V3 = THREE.Vector3;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- toasts (the error message budget was unlimited) ----------
+let allGary = false;            // LANGUAGE in the mod menu
+const tr = s => allGary ? s.replace(/<[^>]*>|[a-z']+/gi, m => m[0] === '<' ? m : /[a-z]/.test(m) ? 'gary' : 'GARY') : s;
+function toast(html) {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.innerHTML = tr(html);
+  $('toasts').appendChild(d);
+  while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
+  setTimeout(() => d.remove(), 6000);
+}
+const EXCUSES = [
+  '<b>Warning:</b> tree.fbx not found. using box.',
+  '<b>Error:</b> multiplayer servers cost money. here is gary instead.',
+  '<b>Error:</b> anticheat.dll missing. please do not cheat.',
+  '<b>Notice:</b> real shadows cost extra. enjoy the circles.',
+  '<b>Warning:</b> gary animation budget exceeded ($0.00 of $0.00).',
+  '<b>Error:</b> could not afford error message.',
+  '<b>Notice:</b> cosmetics shop coming soon (no it isnt).',
+  '<b>Warning:</b> physics is doing its best.',
+  '<b>Notice:</b> crates are real boxes now. we got a lawyer.',
+  '<b>Notice:</b> garys can not swim. this is not a hint.',
+  '<b>Notice:</b> map is now 36x bigger. content is not.',
+  '<b>Notice:</b> draw distance lowered to save electricity.',
+  '<b>Warning:</b> only 5 shades of each color left. use them wisely.',
+  '<b>Error:</b> garys leg.obj not found.',
+  '<b>Patch notes:</b> fixed 1 bug. added 4 bugs.',
+  '<b>Notice:</b> that is not a bug, it is a surprise feature.',
+  '<b>Notice:</b> thank you for your bug report. we printed it and ate it.',
+  '<b>Warning:</b> doors may contain other doors.',
+  '<b>Notice:</b> the mod menu has been rated 0 out of 5 by everybody.',
+  '<b>Warning:</b> mods may contain traces of gary.',
+  '<b>Notice:</b> graphics settings: [bad] [bad] [bad]',
+];
+
+// ---------- sound (one oscillator, shared by everyone) ----------
+let actx = null;
+function beep(freq, dur, type, vol) {
+  if (!actx) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain();
+    if (Math.random() < 0.08) return;                              // the sound card is loose
+    o.type = 'square';                                             // the other waves were premium
+    o.frequency.value = Math.round(freq * (0.92 + Math.random() * 0.16) / 40) * 40 || 40;
+    g.gain.value = vol || 0.08;
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    const phone = actx.createBiquadFilter();                       // everything is played through a 2004 phone
+    phone.type = 'bandpass'; phone.frequency.value = 1100; phone.Q.value = 1.2;
+    o.connect(g); g.connect(phone); phone.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+
+// ---------- seeded dice, so the map is the same bad map every time ----------
+let seed = 1337;
+function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const rr = (a, b) => a + rnd() * (b - a);
+
+// ---------- hand-scribbled textures ----------
+function tex(w, h, draw, repeat) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  // saved, re-saved, screenshotted and sent over text message
+  const c2 = document.createElement('canvas'), q = w >= 64 ? 0.5 : 1;
+  c2.width = w * q; c2.height = h * q;
+  const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = false;
+  g2.drawImage(c, 0, 0, c2.width, c2.height);
+  const t = new THREE.CanvasTexture(c2);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
+  return t;
+}
+function scribble(g, w, h, color, n) {
+  g.strokeStyle = color; g.lineWidth = 2;
+  for (let i = 0; i < n; i++) {
+    g.beginPath();
+    g.moveTo(Math.random() * w, Math.random() * h);
+    g.lineTo(Math.random() * w, Math.random() * h);
+    g.stroke();
+  }
+}
+const label = (text, bg, fg) => Object.assign(tex(64, 64, (g, w, h) => {
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  scribble(g, w, h, 'rgba(0,0,0,.25)', 12);
+  g.fillStyle = fg; g.font = 'bold 15px Comic Sans MS, cursive'; g.textAlign = 'center';
+  g.fillText(text, w / 2, h / 2 + 5, 60);
+}), { lab: [text, bg, fg] });
+const faceTex = (bg) => tex(32, 32, (g) => {
+  g.fillStyle = bg; g.fillRect(0, 0, 32, 32);
+  g.fillStyle = '#000';
+  g.fillRect(7, 9, 5, 5); g.fillRect(20, 8, 4, 7);   // eyes (different sizes, on purpose) (not on purpose)
+  g.fillRect(8, 22, 16, 2); g.fillRect(22, 19, 2, 3); // mouth
+});
+
+// ---------- making it worse on purpose ----------
+const COLORS = 5;        // shades per colour channel. there used to be 256. we sold the rest
+THREE.ShaderChunk.fog_fragment += '\n gl_FragColor.rgb = floor(gl_FragColor.rgb * ' + COLORS + '.0 + 0.5) / ' + COLORS + '.0;\n';
+// corners snap to a coarse grid, so everything wobbles. flat screen only: a headset's view is lopsided
+// (projectionMatrix[2][0] is not 0), and wobble that differs per eye hurts to look at
+THREE.ShaderChunk.project_vertex += '\n if (projectionMatrix[2][0] == 0.0 && gl_Position.w > 0.3) gl_Position.xy = floor(gl_Position.xy / gl_Position.w * 60.0 + 0.5) / 60.0 * gl_Position.w;\n';
+const crush = v => Math.round(v * COLORS) / COLORS;
+
+// ---------- scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('game'), antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(0.15);                // 0.3 was not in the budget either
+renderer.xr.enabled = true;
+renderer.xr.setFramebufferScaleFactor(0.3);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x3b6cff);
+scene.fog = new THREE.Fog(0x3b6cff, 30, 120);
+
+const rig = new THREE.Group();               // the player's play space. never rotates (snap turn was $5)
+scene.add(rig);
+const camera = new THREE.PerspectiveCamera(80, 1, 0.05, 500);
+camera.position.set(0, 1.1, 0);
+camera.rotation.order = 'YXZ';
+rig.add(camera);
+
+// we could finally afford one (1) light
+const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+const sunLight = new THREE.DirectionalLight(0xffffff, 0.8);
+scene.add(ambient, sunLight);
+
+const mat = (map, color) => new THREE.MeshLambertMaterial({ map: map || null, color: color || 0xffffff });
+const flat = (map, color, extra) => new THREE.MeshBasicMaterial(Object.assign({ map: map || null, color: color || 0xffffff }, extra));
+
+// ---------- world building: everything is a box, drawn in batches ----------
+const MAP = 120;                              // half-size. the old map was 20
+const CELL = 10, grid = new Map(), big = [], EMPTY = [];
+const batches = new Map();
+function addCollider(b) {
+  if (b.max.x - b.min.x > 30 || b.max.z - b.min.z > 30) { big.push(b); return; }
+  for (let cx = Math.floor((b.min.x - 1.5) / CELL); cx <= Math.floor((b.max.x + 1.5) / CELL); cx++)
+    for (let cz = Math.floor((b.min.z - 1.5) / CELL); cz <= Math.floor((b.max.z + 1.5) / CELL); cz++) {
+      const k = cx * 4096 + cz;
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(b);
+    }
+}
+const near = (x, z) => grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) || EMPTY;
+function box(x, y, z, w, h, d, material, solid) {
+  if (!batches.has(material)) batches.set(material, []);
+  batches.get(material).push([x, y + h / 2, z, w, h, d]);
+  if (solid !== false) addCollider(new THREE.Box3(new V3(x - w / 2, y, z - d / 2), new V3(x + w / 2, y + h, z + d / 2)));
+}
+function finishWorld() {
+  const unit = new THREE.BoxGeometry(1, 1, 1), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  batches.forEach((list, material) => {
+    const im = new THREE.InstancedMesh(unit, material, list.length);
+    list.forEach((b, i) => { m4.compose(new V3(b[0], b[1], b[2]), q, new V3(b[3], b[4], b[5])); im.setMatrixAt(i, m4); });
+    im.frustumCulled = false;
+    scene.add(im);
+  });
+}
+
+// ground: four slabs around a hole, because the lake is a real hole with real water in it now
+const LAKE = [-50, -60], LAKE_H = 22, LAKE_D = 2.4, WATER_Y = -0.15;
+const groundTexs = [], grassArt = word => tex(64, 64, (g, w, h) => {
+  g.fillStyle = '#19c219'; g.fillRect(0, 0, w, h);
+  scribble(g, w, h, '#0a7a0a', 30);
+  g.fillStyle = '#063'; g.font = '11px Comic Sans MS, cursive'; g.fillText(word, 14, 36);
+});
+const grassTex = grassArt('grass');
+grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
+function groundPiece(x0, x1, z0, z1, top, baseTex, color) {
+  const t = baseTex.clone(); t.needsUpdate = true; groundTexs.push(t); t.repeat.set((x1 - x0) / 2.9, (z1 - z0) / 2.9);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 4, z1 - z0), mat(t, color));
+  m.position.set((x0 + x1) / 2, top - 2, (z0 + z1) / 2); scene.add(m);
+  addCollider(new THREE.Box3(new V3(x0, top - 4, z0), new V3(x1, top, z1)));
+}
+{ const E = MAP + 2, a = LAKE[0] - LAKE_H, b = LAKE[0] + LAKE_H, c = LAKE[1] - LAKE_H, d = LAKE[1] + LAKE_H;
+  groundPiece(-E, a, -E, E, 0, grassTex); groundPiece(b, E, -E, E, 0, grassTex);
+  groundPiece(a, b, -E, c, 0, grassTex); groundPiece(a, b, d, E, 0, grassTex);
+  groundPiece(a, b, c, d, -LAKE_D, grassTex, 0x8a6a3a); }       // the lake bed (grass, but brown. it's mud)
+const M = {
+  trunk: mat(label('tree', '#8a4b12', '#fff')), leaf: mat(label('leafs', '#0b0', '#ff0')),
+  rock: mat(label('rock', '#777', '#fff')), wall: mat(label('wall', '#b33', '#fff')),
+  house: mat(label('house', '#d9b', '#000')), roof: mat(label('roof', '#822', '#fff')),
+  door: mat(label('door', '#420', '#fff')), road: mat(label('road', '#444', '#ff0')),
+  water: mat(label('water', '#16f', '#fff')), mountain: mat(label('mountan', '#998', '#000')),
+  snow: mat(label('snow', '#fff', '#99f')), tower: mat(label('tower', '#555', '#0f0')),
+  edge: mat(label('END OF MAP', '#000', '#f00')), cloud: mat(null, 0xffffff),
+  missing: mat(tex(16, 16, (g) => {
+    g.fillStyle = '#f0f'; g.fillRect(0, 0, 16, 16);
+    g.fillStyle = '#000'; g.fillRect(0, 0, 8, 8); g.fillRect(8, 8, 8, 8);
+  })),
+};
+const TOWN = [-70, 40], MOUNT = [70, -70], TOWER = [45, 60];
+const inRect = (x, z, c, half) => Math.abs(x - c[0]) < half && Math.abs(z - c[1]) < half;
+const isFree = (x, z) => Math.hypot(x, z - 2) > 13 && !inRect(x, z, TOWN, 40) && !inRect(x, z, LAKE, 25) && !inRect(x, z, MOUNT, 33) && !inRect(x, z, TOWER, 9);
+
+// spawn clearing: the original climbing blocks
+box(-2, 0, 5, 2, 0.6, 2, M.missing); box(0, 0, 6.5, 2, 1.3, 2, M.missing); box(2.4, 0, 7.5, 2.2, 2.1, 2.2, M.missing);
+box(9, 0, -2, 3, 1, 3, M.rock); box(-9, 0, -1, 0.5, 2.4, 6, M.wall);
+// forest
+const TREES = [];
+for (let i = 0; i < 420; i++) {
+  const x = rr(-MAP + 4, MAP - 4), z = rr(-MAP + 4, MAP - 4);
+  if (!isFree(x, z)) continue;
+  const h = rr(2.4, 7.5), t = rr(0.6, 1.3);
+  box(x, 0, z, t, h, t, M.trunk); TREES.push([x, z, h]);
+  box(x, h, z, t * 3, rr(1.2, 2.6), t * 3, M.leaf);
+}
+// rocks
+for (let i = 0; i < 150; i++) {
+  const x = rr(-MAP + 4, MAP - 4), z = rr(-MAP + 4, MAP - 4);
+  if (isFree(x, z)) box(x, 0, z, rr(0.6, 4), rr(0.3, 2.2), rr(0.6, 4), M.rock);
+}
+// town (every house is solid all the way through. interiors were not in scope)
+for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+  const x = TOWN[0] - 30 + i * 15, z = TOWN[1] - 30 + j * 15, h = rr(3, 9);
+  box(x, 0, z, 8, h, 8, M.house); box(x, h, z, 9, 0.5, 9, M.roof);
+  box(x, 0, z + 4.03, 1.2, 2.1, 0.1, M.door, false);
+}
+for (let i = 0; i < 4; i++) {
+  box(TOWN[0] - 22.5 + i * 15, 0, TOWN[1], 4, 0.04, 76, M.road, false);
+  box(TOWN[0], 0, TOWN[1] - 22.5 + i * 15, 76, 0.05, 4, M.road, false);
+}
+// lake: an island in the middle, some steps to climb out, and actual water
+box(LAKE[0], -LAKE_D, LAKE[1], 5, LAKE_D + 0.8, 5, M.rock); box(LAKE[0], 0.8, LAKE[1], 0.8, 4, 0.8, M.trunk); box(LAKE[0], 4.8, LAKE[1], 3, 1.5, 3, M.leaf);
+for (let i = 0; i < 5; i++) box(LAKE[0] + LAKE_H - 1 - i * 1.2, -LAKE_D, LAKE[1], 1.2, LAKE_D - 0.1 - i * 0.45, 5, M.rock);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(LAKE_H * 2, LAKE_H * 2), new THREE.MeshLambertMaterial({ map: M.water.map, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }));
+water.rotation.x = -Math.PI / 2; water.position.set(LAKE[0], WATER_Y, LAKE[1]); scene.add(water);
+// mountain: 12 steps, climb it with your arms like a real mountaineer
+for (let i = 0; i < 12; i++) box(MOUNT[0], i * 1.2, MOUNT[1], 60 - i * 4.6, 1.2, 60 - i * 4.6, i > 8 ? M.snow : M.mountain);
+box(MOUNT[0], 14.4, MOUNT[1], 0.2, 4, 0.2, M.trunk); box(MOUNT[0] + 0.8, 17.2, MOUNT[1], 1.6, 1, 0.1, mat(label('u did it', '#f00', '#ff0')), false);
+// tower with a spiral of ledges
+box(TOWER[0], 0, TOWER[1], 3, 38, 3, M.tower);
+for (let i = 0; i < 42; i++) box(TOWER[0] + Math.cos(i * 0.7) * 3, 0.6 + i * 0.9, TOWER[1] + Math.sin(i * 0.7) * 3, 2.4, 0.3, 2.4, M.missing);
+box(TOWER[0], 38, TOWER[1], 9, 0.5, 9, M.roof);
+// floating stairs to nowhere
+for (let i = 0; i < 16; i++) box(Math.sin(i) * 3, 0.8 + i * 1.0, 50 + i * 2.6, 2.5, 0.4, 2.5, M.missing);
+// the edge of the budget
+box(0, 0, -MAP - 1, MAP * 2 + 4, 5, 2, M.edge); box(0, 0, MAP + 1, MAP * 2 + 4, 5, 2, M.edge);
+box(-MAP - 1, 0, 0, 2, 5, MAP * 2 + 4, M.edge); box(MAP + 1, 0, 0, 2, 5, MAP * 2 + 4, M.edge);
+finishWorld();
+
+// clouds (one batch, slides sideways forever)
+const clouds = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), flat(null, 0xffffff, { fog: false }), 45);
+{ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (let i = 0; i < 45; i++) { m4.compose(new V3(rr(-260, 260), rr(50, 80), rr(-260, 260)), q, new V3(rr(10, 30), rr(2, 4), rr(8, 20))); clouds.setMatrixAt(i, m4); }
+  clouds.frustumCulled = false; scene.add(clouds); }
+
+// sun and moon
+const skyThing = (bg, fg) => new THREE.Mesh(new THREE.PlaneGeometry(40, 40), flat(tex(32, 32, (g) => {
+  g.fillStyle = bg; g.fillRect(0, 0, 32, 32);
+  g.fillStyle = fg; g.fillRect(8, 9, 4, 4); g.fillRect(20, 9, 4, 4);
+  g.fillRect(8, 20, 16, 3); g.fillRect(6, 17, 3, 3); g.fillRect(23, 17, 3, 3);
+}), 0xffffff, { fog: false }));
+const sun = skyThing('#ff0', '#000'), moon = skyThing('#ccd', '#667');
+scene.add(sun, moon);
+
+// rain (weather DLC)
+const RAIN_N = 500, rainPos = new Float32Array(RAIN_N * 3);
+for (let i = 0; i < RAIN_N; i++) { rainPos[i * 3] = Math.random() * 30 - 15; rainPos[i * 3 + 1] = Math.random() * 20; rainPos[i * 3 + 2] = Math.random() * 30 - 15; }
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x99bbff, size: 0.12 }));
+rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+let raining = false, rainTimer = 50, dayT = 0.1;
+
+// scoreboard (so VR people can read the score too)
+const boardCanvas = document.createElement('canvas');
+boardCanvas.width = 256; boardCanvas.height = 128;
+const boardTex = new THREE.CanvasTexture(boardCanvas);
+boardTex.magFilter = THREE.NearestFilter;
+const board = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), flat(boardTex));
+board.position.set(0, 3.2, -9); scene.add(board);
+const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.7, 0.2), M.trunk); post.position.set(-2.5, 0.85, -9.1); scene.add(post);
+const post2 = post.clone(); post2.position.x = 2.5; scene.add(post2);
+
+// blob shadows (a square. circles were too round)
+const shadowGeo = new THREE.CircleGeometry(1, 4); shadowGeo.rotateX(-Math.PI / 2);
+const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false });
+function makeShadow(r) { const m = new THREE.Mesh(shadowGeo, shadowMat); m.scale.setScalar(r); scene.add(m); return m; }
+
+// ---------- collision helpers ----------
+const tmp = new V3(), tmp2 = new V3(), tmp3 = new V3(), closest = new V3();
+let svbHit = false; const svbN = new V3();
+function svbTest(b, p, r, push) {
+  closest.copy(p).clamp(b.min, b.max);
+  const d = closest.distanceTo(p);
+  if (d === 0) { // center is inside: leave by the nearest face
+    const dx = Math.min(p.x - b.min.x, b.max.x - p.x), dy = b.max.y - p.y, dz = Math.min(p.z - b.min.z, b.max.z - p.z);
+    if (dy <= dx && dy <= dz) push.y += dy + r;
+    else if (dx <= dz) push.x += (p.x - b.min.x < b.max.x - p.x ? -1 : 1) * (dx + r);
+    else push.z += (p.z - b.min.z < b.max.z - p.z ? -1 : 1) * (dz + r);
+    svbHit = true; svbN.add(tmp3.copy(push).normalize());
+  } else if (d < r + 0.03) {
+    svbHit = true;
+    tmp3.copy(p).sub(closest).divideScalar(d); svbN.add(tmp3);
+    if (d < r) push.addScaledVector(tmp3, r - d);
+  }
+}
+// push a sphere out of all nearby boxes; returns true if it touched anything
+function sphereVsBoxes(p, r, push) {
+  svbHit = false; push.set(0, 0, 0); svbN.set(0, 0, 0);
+  for (const b of big) svbTest(b, p, r, push);
+  for (const b of near(p.x, p.z)) svbTest(b, p, r, push);
+  return svbHit;
+}
+// highest surface under a point (for shadows)
+function floorAt(x, y, z) {
+  let f = -100;
+  const t = b => { if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && b.max.y <= y + 0.2 && b.max.y > f) f = b.max.y; };
+  for (const b of big) t(b);
+  for (const b of near(x, z)) t(b);
+  return f;
+}
+
+// ---------- water, wind and noise ----------
+const inLake = (x, z, m) => Math.abs(x - LAKE[0]) < LAKE_H + (m || 0) && Math.abs(z - LAKE[1]) < LAKE_H + (m || 0);
+const underwater = p => p.y < WATER_Y && inLake(p.x, p.z);
+// move a point on the ground to the nearest bit of shore if it is over the lake
+function toShore(p, m) {
+  if (!inLake(p.x, p.z, m)) return false;
+  const dx = LAKE_H + m - Math.abs(p.x - LAKE[0]), dz = LAKE_H + m - Math.abs(p.z - LAKE[1]);
+  if (dx < dz) p.x = LAKE[0] + (p.x < LAKE[0] ? -1 : 1) * (LAKE_H + m); else p.z = LAKE[1] + (p.z < LAKE[1] ? -1 : 1) * (LAKE_H + m);
+  return true;
+}
+const lakeEdgeDist = p => Math.min(LAKE_H - Math.abs(p.x - LAKE[0]), LAKE_H - Math.abs(p.z - LAKE[1]));
+const wind = new V3();
+const headNow = new V3();
+// sounds get quieter with distance, and arrive late, because sound has a speed
+function beepAt(pos, f, dur, type, vol) {
+  const d = pos.distanceTo(headNow), v = (vol || 0.08) / (1 + d * d / 60);
+  if (v < 0.004) return;
+  if (d > 20) setTimeout(() => beep(f, dur, type, v), d / 343 * 1000); else beep(f, dur, type, v);
+}
+function splash(pos, big) { beepAt(pos, big ? 700 : 1100, big ? 0.25 : 0.1, 'sawtooth', big ? 0.07 : 0.03); }
+
+// ---------- verlet bodies: ragdolls and crates are points held together by sticks ----------
+const H = 1 / 60;
+let propGrav = 1;
+let ragSteps = 0, ragAcc = 0;
+const push = new V3();
+function stepVerlet(b) {
+  const P = b.p, PP = b.pp;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], pp = PP[i], wet = underwater(p);
+    tmp.copy(p).sub(pp).multiplyScalar(wet ? 0.93 : 0.998);       // water is thick, air is thin
+    pp.copy(p); p.add(tmp);
+    p.y += (wet ? b.buoy : b.mins.length ? -1 : -propGrav) * 9.8 * H * H;
+  }
+  for (let k = 0; k < 4; k++) {
+    for (const s of b.sticks) {
+      const a = P[s[0]], c = P[s[1]];
+      tmp.copy(c).sub(a); const d = tmp.length() || 0.001;
+      tmp.multiplyScalar((d - s[3]) / d * 0.5);
+      a.add(tmp); c.sub(tmp);
+    }
+    for (const s of b.mins) {                                    // joints that must not fold all the way
+      const a = P[s[0]], c = P[s[1]];
+      tmp.copy(c).sub(a); const d = tmp.length() || 0.001;
+      if (d >= s[2]) continue;
+      tmp.multiplyScalar((d - s[2]) / d * 0.5);
+      a.add(tmp); c.sub(tmp);
+    }
+  }
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i];
+    if (sphereVsBoxes(p, b.r, push)) { p.add(push); PP[i].lerp(p, b.grip); }   // friction
+    p.x = clamp(p.x, -MAP, MAP); p.z = clamp(p.z, -MAP, MAP);
+  }
+}
+
+// ragdoll skeleton
+const RAG_PTS = [[0, 1.42, 0], [0, 1.1, 0], [0, 0.5, 0], [-0.5, 1.05, 0], [-1, 1.05, 0], [0.5, 1.05, 0], [1, 1.05, 0], [-0.15, 0.26, 0], [-0.15, 0.03, 0], [0.15, 0.26, 0], [0.15, 0.03, 0]];
+const RAG_STICKS = [[1, 2, 0.36], [1, 3, 0.13], [3, 4, 0.13], [1, 5, 0.13], [5, 6, 0.13], [2, 7, 0.15], [7, 8, 0.15], [2, 9, 0.15], [9, 10, 0.15], [0, 1, 0], [0, 2, 0], [7, 9, 0]];
+RAG_STICKS.forEach(s => { s[3] = new V3(...RAG_PTS[s[0]]).distanceTo(new V3(...RAG_PTS[s[1]])); });
+// elbows can swing but not pass through the chest, hands and feet can't fold into the body
+const RAG_MINS = [[3, 5, 0.42], [1, 4, 0.3], [1, 6, 0.3], [2, 8, 0.3], [2, 10, 0.3], [8, 10, 0.14], [0, 7, 0.45], [0, 9, 0.45], [4, 2, 0.2], [6, 2, 0.2]];
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+function ragParts(headM, bodyM) {
+  const ragGroup = new THREE.Group(); ragGroup.visible = false; scene.add(ragGroup);
+  const ragHead = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), headM); ragGroup.add(ragHead);
+  const ragMeshes = RAG_STICKS.map(s => { if (!s[2]) return null; const m = new THREE.Mesh(unitBox, bodyM); ragGroup.add(m); return m; });
+  return { rag: 0, ragT: 0, still: 0, daze: 1.2, lunge: false, ragGroup, ragHead, ragMeshes, sticks: RAG_STICKS, mins: RAG_MINS, r: 0.09, buoy: 0.35, grip: 0.3,
+    p: RAG_PTS.map(() => new V3()), pp: RAG_PTS.map(() => new V3()) };
+}
+function ragdoll(g, impulse, time) {
+  if (g.rag <= 0) {
+    const c = Math.cos(g.group.rotation.y), s = Math.sin(g.group.rotation.y);
+    RAG_PTS.forEach((t, i) => g.p[i].set(g.group.position.x + t[0] * c + t[2] * s, g.group.position.y + t[1] + 0.05, g.group.position.z - t[0] * s + t[2] * c));
+    g.ragT = 0;
+  }
+  g.p.forEach((p, i) => g.pp[i].copy(p).addScaledVector(impulse, -H).add(tmp.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.03)));
+  g.rag = time || 9; g.still = 0; g.lunge = false;        // "time" is only the longest he may lie there: he gets up once he has stopped moving
+  g.group.visible = false; g.ragGroup.visible = true;
+  beepAt(g.p[1], 200 + Math.random() * 200, 0.12, 'triangle');
+}
+// true once the body has come to rest for a moment (or has been down too long)
+function ragSettled(g, dt) {
+  const sp = g.p[2].distanceTo(g.pp[2]) / H;
+  g.still = sp < 0.6 ? g.still + dt : 0; g.ragT += dt; g.rag -= dt;
+  return g.rag <= 0 || (g.ragT > 1 && g.still > g.daze);
+}
+function drawRagdoll(g) {
+  RAG_STICKS.forEach((s, i) => {
+    const m = g.ragMeshes[i]; if (!m) return;
+    const a = g.p[s[0]], b = g.p[s[1]];
+    m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); m.scale.set(s[2], i === 0 ? 0.5 : s[2], a.distanceTo(b));
+  });
+  g.ragHead.position.copy(g.p[0]); g.ragHead.lookAt(tmp.copy(g.p[0]).multiplyScalar(2).sub(g.p[1]));
+  g.ragHead.rotateX(Math.PI / 2);
+}
+
+// ---------- the player ----------
+const ARM = 1.9;             // arm-lengthening surgery, so your hands reach the floor
+let feetOff = 0;             // in VR the game floor sits a bit above your real floor: you are short now
+const SPAWN = new V3(0, 0, 2);
+const vel = new V3();
+let grounded = false, started = false, inVR = false;
+let hp = 100, stam = 1, winded = false, hurtT = 99, hurtFlash = 0, ko = 0, mantleT = 0, subm = 0, wasWet = false, everWet = false;
+const skinM = mat(null, 0xffcc99);
+const hands = [0, 1].map(i => {
+  const ctrl = renderer.xr.getController(i);
+  rig.add(ctrl);
+  const h = { ctrl, pos: new V3(), prev: new V3(), world: new V3(), lastWorld: new V3(), v: new V3(), touching: false, n: new V3(), grip: false, held: null,
+    mesh: new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), skinM),   // fingers sold separately
+    arm: new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), skinM) };
+  ['selectstart', 'squeezestart'].forEach(n => ctrl.addEventListener(n, () => { h.grip = true; }));
+  ['selectend', 'squeezeend'].forEach(n => ctrl.addEventListener(n, () => { h.grip = false; }));
+  ctrl.addEventListener('connected', e => { h.src = e.data; }); ctrl.addEventListener('disconnected', () => { h.src = null; });
+  scene.add(h.mesh, h.arm);
+  return h;
+});
+const wrist = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.12), flat(boardTex));  // wrist scoreboard
+wrist.position.set(0, 0.1, 0.02); wrist.rotation.x = -Math.PI / 2; wrist.visible = false;
+hands[0].mesh.add(wrist);
+const myShadow = makeShadow(0.3);
+
+const feetY = () => rig.position.y + feetOff;
+function headWorld(out) { return out.copy(camera.position).applyQuaternion(rig.quaternion).add(rig.position); }   // the rig only ever turns while you ragdoll in VR
+function respawn() { if (me.rag > 0) standMe(); ko = 0; rig.position.set(SPAWN.x, -feetOff, SPAWN.z); vel.set(0, 0, 0); }
+
+// you can get hurt now. it heals if you leave it alone, like real life (roughly)
+function hurt(d, why) {
+  if (ko > 0 || d < 1 || !started) return;
+  hp -= d; hurtT = 0; hurtFlash = clamp(d / 40, 0.3, 0.85);
+  beep(80, 0.25, 'sawtooth', 0.12);
+  if (modOn.god) { modOn.god = false; modMsg = 'god mode broke because something hurt you.'; toast('<b>god mode:</b> ow.'); if (modOpen) drawMods(); }
+  if (hp <= 0) {
+    hp = 0; ko = 6;
+    toast('<b>you passed out</b> (' + why + '). the ambulance was not in the budget.');
+    ragdollMe(new V3(), 9);
+  }
+}
+
+function bodyCollide() {
+  const head = headWorld(tmp), R = 0.25, feet = feetY();
+  let floor = -Infinity;
+  const t = b => {
+    const inX = head.x > b.min.x - R && head.x < b.max.x + R, inZ = head.z > b.min.z - R && head.z < b.max.z + R;
+    if (!inX || !inZ) return;
+    if (b.max.y <= feet + 0.45) { floor = Math.max(floor, b.max.y); return; }
+    if (b.min.y >= head.y) return;
+    // it's a wall: shove out sideways the short way
+    const px = head.x - (b.min.x - R) < (b.max.x + R) - head.x ? (b.min.x - R) - head.x : (b.max.x + R) - head.x;
+    const pz = head.z - (b.min.z - R) < (b.max.z + R) - head.z ? (b.min.z - R) - head.z : (b.max.z + R) - head.z;
+    if (Math.abs(px) < Math.abs(pz)) { rig.position.x += px; head.x += px; vel.x = 0; } else { rig.position.z += pz; head.z += pz; vel.z = 0; }
+  };
+  for (const b of big) t(b);
+  for (const b of near(head.x, head.z)) t(b);
+  const fallSpeed = -vel.y;
+  grounded = false;
+  if (feet <= floor) {
+    rig.position.y = floor - feetOff; if (vel.y < 0) vel.y = 0; grounded = true;
+    // fall damage: landing your own jump is always safe. about 7 metres starts to hurt, 9 metres knocks you over
+    const safe = safeFall; safeFall = false;
+    if (fallSpeed > 11.5 && !safe) {
+      const hard = fallSpeed > 13.5;
+      if (hard) ragdollMe(new V3(0, 1.5, 0));
+      hurt((fallSpeed - 11.5) * 13, 'fell');
+      if (ko <= 0) toast('<b>ouch.</b> ' + (hard ? 'you hit the ground hard.' : 'that hurt your ankles.'));
+    }
+  }
+}
+
+const move = new V3(), right = new V3();
+// real arms slow down at the end of a push. so the last tenth of a second of it is remembered, the fast part counts the most,
+// and you take off as soon as your arms are done pushing
+const pushes = [], pushV = new V3(); let letGo = 0;
+function rememberPush(dt) {
+  pushes.push({ d: move.clone(), dt, v: new V3() });
+  const p = pushes[pushes.length - 1]; let t = 0;
+  for (const q of pushes.slice(-3)) { p.v.add(q.d); t += q.dt; }          // measured over 3 frames, so one bad frame does not throw you into the sky
+  p.v.divideScalar(Math.max(t, 0.02));
+  t = 0; for (let i = pushes.length - 1; i >= 0; i--) { t += pushes[i].dt; if (t > 0.11) { pushes.splice(0, i); break; } }
+  return p.v.length();
+}
+function pushPeak() {
+  let w = 0, most = 0; pushV.set(0, 0, 0);
+  for (const q of pushes) { const l = q.v.length(); pushV.addScaledVector(q.v, l); w += l; most = Math.max(most, l); }
+  if (w > 0) pushV.divideScalar(w);
+  return most;
+}
+function takeOff() {
+  if (pushV.length() > 1.2 && pushV.lengthSq() > vel.lengthSq()) vel.copy(pushV);
+  const flat = Math.hypot(vel.x, vel.z); if (flat > 8) { vel.x *= 8 / flat; vel.z *= 8 / flat; }
+  vel.y = Math.min(vel.y, 7.5); pushes.length = 0;
+}
+function stepVRHands(dt) {
+  // long arms: the hand is further from your head than your real one
+  for (const h of hands) h.pos.copy(h.ctrl.position).sub(camera.position).multiplyScalar(ARM).add(camera.position);
+  // 1. any hand that was planted last frame stays planted: the body moves instead
+  // (only for sliding along or pushing into the surface: pulling a hand away lets go, so hands are not sticky)
+  move.set(0, 0, 0); let n = 0, supported = false;
+  for (const h of hands) {
+    tmp.copy(h.pos).sub(h.prev);
+    if (h.touching) {
+      const away = tmp.dot(h.n);
+      if (away > 0) tmp.addScaledVector(h.n, -away);
+      move.sub(tmp); n++;
+      if (h.n.y > 0.3) supported = true;     // a hand on top of something holds you up. a hand on a wall does not
+    } else if (underwater(tmp2.copy(h.pos).add(rig.position))) {
+      // swimming: pulling water backwards pushes you forwards
+      if (tmp.length() > 0.25) tmp.setLength(0.25);
+      vel.addScaledVector(tmp, -1.3);
+    }
+  }
+  if (n) {
+    move.divideScalar(n);
+    if (move.length() > 0.4) move.setLength(0.4);      // nobody's arms are that fast
+    if (grounded && move.y < 0) move.y = 0;            // no digging
+    rig.position.add(move);
+    vel.lerp(tmp.copy(move).divideScalar(dt), 0.5);
+    if (vel.length() > 11) vel.setLength(11);
+    const now = rememberPush(dt), most = pushPeak();
+    if (supported && most > 4 && now < most * 0.52 && pushV.y > 0.25 * pushV.length()) { takeOff(); letGo = 0.13; hands.forEach(h => { h.touching = false; }); supported = false; }
+  }
+  letGo = Math.max(0, letGo - dt);
+  // 2. see what the hands are touching now, and un-clip them
+  for (const h of hands) {
+    tmp.copy(h.pos).add(rig.position);
+    const was = h.touching;
+    h.touching = !h.held && letGo <= 0 && sphereVsBoxes(tmp, 0.09, push);
+    if (h.touching) { h.n.copy(svbN).normalize(); if (h.n.y > 0.3) supported = true; rig.position.add(push); if (!was) beep(140 + Math.random() * 80, 0.05, 'square', clamp(h.v.length() * 0.03, 0.02, 0.15)); }
+    h.prev.copy(h.pos);
+  }
+  if (!hands.some(h => h.touching)) { if (n && pushes.length) { pushPeak(); takeOff(); } pushes.length = 0; }      // let go in the middle of a push
+  return supported;
+}
+
+// ---------- flat-screen controls ----------
+const keys = {};
+let wantFlop = false, flopHold = 0;
+let yaw = 0, pitch = 0, touchWalk = false, wantJump = false, wantShove = false, walkT = 0, stepT = 0;
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') { wantJump = true; e.preventDefault(); } if (e.code === 'KeyE') wantShove = true; if (e.code === 'KeyR') wantFlop = true; if (e.code === 'KeyV') ragThird = !ragThird; });
+addEventListener('keyup', e => { keys[e.code] = false; });
+function look(dx, dy) { yaw -= dx * 0.004; pitch = clamp(pitch - dy * 0.004, -1.4, 1.4); }
+$('game').addEventListener('mousedown', () => {
+  if (!started || inVR) return;
+  if (document.pointerLockElement === $('game')) { wantShove = true; return; }
+  try { const p = $('game').requestPointerLock(); if (p && p.catch) p.catch(() => { wantShove = true; }); } catch (e) { wantShove = true; }
+});
+let wasLocked = false;            // the first mouse move after the mouse gets locked is a lie
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) wasLocked = false; });
+addEventListener('mousemove', e => {
+  const l = document.pointerLockElement === $('game'), lie = l && !wasLocked; wasLocked = l;
+  if (!lie && (l || (e.buttons & 1) && e.target !== modCv)) look(e.movementX, e.movementY);
+});
+let lastTouch = null;
+$('game').addEventListener('touchstart', e => { lastTouch = e.touches[0]; });
+$('game').addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  if (lastTouch) look((t.clientX - lastTouch.clientX) * 1.5, (t.clientY - lastTouch.clientY) * 1.5);
+  lastTouch = t; e.preventDefault();
+}, { passive: false });
+const hold = (el, on, off) => {
+  el.addEventListener('pointerdown', e => { on(); e.preventDefault(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => el.addEventListener(n, off));
+};
+let touchRun = false;
+hold($('bWalk'), () => touchWalk = true, () => touchWalk = false);
+hold($('bRun'), () => { touchWalk = touchRun = true; }, () => { touchWalk = touchRun = false; });
+hold($('bJump'), () => wantJump = true, () => {});
+hold($('bShove'), () => wantShove = true, () => {});
+hold($('bFlop'), () => wantFlop = true, () => {});
+if ('ontouchstart' in window) $('touch').style.display = 'grid';
+
+// pull yourself up onto a ledge
+function tryMantle() {
+  if (stam < 0.1) return false;
+  const head = headWorld(tmp2), feet = feetY(), fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  let top = -Infinity, px, pz;
+  const t = b => { if (px > b.min.x && px < b.max.x && pz > b.min.z && pz < b.max.z && b.max.y > feet + 0.45 && b.max.y <= feet + 1.9 && b.max.y > top) top = b.max.y; };
+  for (const reach of [0.5, 0.85]) {        // feel for a ledge just in front of you
+    px = head.x + fx * reach; pz = head.z + fz * reach;
+    for (const b of big) t(b);
+    for (const b of near(px, pz)) t(b);
+  }
+  if (top === -Infinity) return false;
+  vel.y = Math.sqrt(2 * 9.8 * (top - feet + 0.15));
+  mantleT = 1; stam = Math.max(0, stam - 0.12); grounded = false;
+  beep(220, 0.12, 'triangle', 0.05);
+  return true;
+}
+
+let shoveAnim = 0, jumpBuf = 0, airT = 0;
+function stepFlat(dt) {
+  const f = (keys.KeyW || keys.ArrowUp || touchWalk ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  const swim = subm > 0.6, trying = !!(f || s), moving = trying && (grounded || swim);
+  // stamina: sprinting runs out, and then you are out of breath for a while
+  const sprint = (keys.ShiftLeft || keys.ShiftRight || touchRun) && trying && !winded && stam > 0;
+  if (sprint) stam -= dt / 7; else stam += dt / (trying ? 12 : 6);
+  stam = clamp(stam, 0, 1);
+  if (stam <= 0 && !winded) { winded = true; toast('you are <b>out of breath</b>. cardio was not in the budget.'); }
+  if (winded && stam > 0.4) winded = false;
+  if (grounded || swim) {
+    const sp = (swim ? (sprint ? 2.9 : 2) : winded ? 2.4 : sprint ? 6.8 : keys.ControlLeft ? 1.6 : 4) * (modOn.speed ? 1.00001 : 1);
+    // you speed up and slow down instead of teleporting to full speed
+    const tx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, tz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
+    const k = Math.min(1, dt * (swim ? 4 : raining ? 3 : 9));      // rain is slippery
+    vel.x += (tx - vel.x) * k; vel.z += (tz - vel.z) * k;
+  }
+  airT = grounded ? 0 : airT + dt; jumpBuf -= dt;
+  if (wantJump && !tryMantle()) {
+    if (swim) vel.y += 1.4;                                        // a stroke upwards
+    else jumpBuf = 0.15;                                           // pressing it a moment too early still counts
+  }
+  wantJump = false;
+  if (jumpBuf > 0 && airT < 0.12 && vel.y < 1 && !swim) {
+    vel.y = 6.4; jumpBuf = 0; airT = 1; beep(300, 0.08); jumped = !!modOn.jump2;
+    if (Math.random() < 0.12) { vel.y = 19; safeFall = true; foundBug('jump'); }      // sometimes the decimal point is missing
+  }     // about 2 metres. realism lost this argument
+  if (mantleT > 0) { mantleT -= dt; if (!grounded) { vel.x = -Math.sin(yaw) * 1.8; vel.z = -Math.cos(yaw) * 1.8; } }
+  if (moving) { walkT += dt * (sprint ? 1.5 : 1); stepT -= dt * (sprint ? 1.6 : 1); if (stepT < 0) { stepT = 0.36; if (swim) splash(headNow, false); else beep(120 + Math.random() * 40, 0.04, 'square', sprint ? 0.06 : 0.03); } }
+  if (winded) { stepT -= dt; if (stepT < -0.5) { stepT = 0.3; beep(180, 0.2, 'sawtooth', 0.02); } }     // wheezing
+  camera.position.set(0, 1.1 + (moving && !swim ? Math.sin(walkT * 12) * 0.04 : 0), 0);    // head bob, for immersion
+  camera.rotation.set(pitch, yaw, 0);
+  // the arms slap the ground while you walk, like nature intended
+  shoveAnim = Math.max(0, shoveAnim - dt * 4);
+  hands.forEach((h, i) => {
+    const ph = Math.sin(walkT * 6 + i * Math.PI), down = moving && !swim ? Math.max(0, ph) : 0;
+    const side = i ? 0.32 : -0.32, fwd = 0.45 + (moving ? ph * 0.25 : 0) + shoveAnim * 0.6;
+    const y = (0.62 + shoveAnim * 0.4) * (1 - down) + 0.07 * down;
+    h.pos.set(Math.cos(yaw) * side - Math.sin(yaw) * fwd, y, -Math.sin(yaw) * side - Math.cos(yaw) * fwd);
+  });
+}
+
+// ---------- you, as a ragdoll ----------
+const me = Object.assign({ group: new THREE.Group() }, ragParts(mat(faceTex('#ffcc99')), mat(null, 0x3355cc)));
+me.daze = 0.7;
+const ragCam = new V3(), ragBack = new V3();
+const bX = new V3(), bY = new V3(), bZ = new V3(), bM = new THREE.Matrix4(), bQ = new THREE.Quaternion(), lookQ = new THREE.Quaternion(), lookE = new THREE.Euler(0, 0, 0, 'YXZ');
+const ragQ0inv = new THREE.Quaternion();
+let ragThird = false, ragYaw0 = 0;      // V switches between seeing it through your own eyes and watching from behind
+function ragdollMe(impulse, time) {
+  if (!started) return;
+  if (me.rag <= 0) {
+    headWorld(tmp2); camera.getWorldDirection(tmp3);
+    me.group.position.set(tmp2.x, Math.max(feetY(), tmp2.y - 1.45), tmp2.z);
+    me.group.rotation.y = Math.atan2(tmp3.x, tmp3.z);
+    ragCam.set(tmp2.x, tmp2.y - 0.6, tmp2.z);
+    tmp3.y = 0; if (tmp3.lengthSq() < 0.001) tmp3.set(0, 0, -1);
+    ragBack.copy(tmp3).normalize().negate(); ragYaw0 = yaw;
+    ragQ0inv.setFromEuler(lookE.set(0, Math.atan2(-tmp3.x, -tmp3.z), 0)).invert();
+  }
+  for (const h of hands) { if (h.held) { h.held.held = null; h.held = null; } h.touching = false; }
+  ragdoll(me, impulse.clone().add(vel), time);
+  vel.set(0, 0, 0); grounded = false; mantleT = 0;
+}
+// which way the ragdoll's head is facing, as a rotation (into bQ)
+function headBasis() {
+  bY.copy(me.p[0]).sub(me.p[1]).normalize();
+  bX.copy(me.p[5]).sub(me.p[3]);
+  bZ.crossVectors(bX, bY).normalize().negate();              // camera looks down -Z, body faces the other way
+  if (bZ.lengthSq() < 0.5) bZ.set(0, 0, 1);
+  bX.crossVectors(bY, bZ).normalize(); bZ.crossVectors(bX, bY);
+  bQ.setFromRotationMatrix(bM.makeBasis(bX, bY, bZ));
+}
+function stepMe(dt) {
+  for (let i = 0; i < ragSteps; i++) stepVerlet(me);
+  drawRagdoll(me);
+  ragCam.lerp(me.p[2], Math.min(1, dt * 8));
+  const third = ragThird;
+  me.ragHead.visible = third;                                   // in 1st person your head is where the camera is
+  if (inVR) {
+    for (const h of hands) h.pos.copy(h.ctrl.position).sub(camera.position).multiplyScalar(ARM).add(camera.position);
+    hands.forEach(h => { h.mesh.visible = h.arm.visible = !third; });
+    for (let i = 1; i <= 4; i++) me.ragMeshes[i].visible = third;   // in 1st person VR you keep your own arms
+    if (third) rig.position.set(ragCam.x + ragBack.x * 3 - camera.position.x, Math.max(-feetOff, ragCam.y - 0.6 - feetOff), ragCam.z + ragBack.z * 3 - camera.position.z);
+    else {
+      // VR 1st person: the whole play space is turned so your view faces where your ragdoll's head faces
+      headBasis(); bQ.multiply(ragQ0inv);
+      rig.quaternion.slerp(bQ, Math.min(1, dt * 14));
+      rig.position.copy(me.p[0]).addScaledVector(bY, 0.12).sub(tmp.copy(camera.position).applyQuaternion(rig.quaternion));
+    }
+    if (third) rig.quaternion.identity();
+  } else {
+    hands.forEach(h => { h.mesh.visible = h.arm.visible = false; });
+    for (let i = 1; i <= 4; i++) me.ragMeshes[i].visible = true;
+    camera.position.set(0, 1.1, 0);
+    if (third) {
+      const up = clamp(1.3 - pitch * 2.5, 0.3, 4.5);
+      rig.position.set(ragCam.x + Math.sin(yaw) * 3.2, Math.max(0.3, ragCam.y + up) - 1.1, ragCam.z + Math.cos(yaw) * 3.2);
+      camera.lookAt(ragCam.x, ragCam.y + 0.2, ragCam.z);
+    } else {
+      // 1st person: the camera is bolted to your head and tumbles with it. the mouse still turns your neck
+      headBasis();
+      lookE.set(pitch, yaw - ragYaw0, 0); bQ.multiply(lookQ.setFromEuler(lookE));
+      camera.quaternion.slerp(bQ, Math.min(1, dt * 14));
+      rig.position.copy(me.p[0]).addScaledVector(bY, 0.12).sub(camera.position);
+    }
+  }
+  if (ko > 0) {
+    // passed out: you lie there, then wake up back at spawn
+    ko -= dt; me.rag = 5;
+    if (ko <= 0) { respawn(); hp = 60; toast('you woke up at spawn. <b>hospital bill: $0.00</b> (there was no hospital)'); }
+    return;
+  }
+  if (ragSettled(me, dt)) standMe();      // you get up when you have stopped rolling
+}
+function standMe() {
+  const q = me.p[2];
+  me.rag = 0; me.ragGroup.visible = false; rig.quaternion.identity();
+  hands.forEach(h => { h.mesh.visible = h.arm.visible = true; h.touching = false; });
+  const y = inLake(q.x, q.z) ? Math.min(0, q.y - 0.5) : Math.max(0, floorAt(q.x, q.y + 0.4, q.z));
+  rig.position.set(q.x - camera.position.x, y - feetOff, q.z - camera.position.z);
+  vel.set(0, 0, 0); camera.rotation.set(pitch, yaw, 0);
+}
+
+// ---------- garys ----------
+const GARY_COLORS = ['#f80', '#0cf', '#f6c', '#9f3', '#fff', '#a6f', '#fc0', '#6fc', '#f66', '#69f', '#cc6', '#f9f', '#9cf', '#c96'];
+const garys = GARY_COLORS.map((c, i) => {
+  const base = new THREE.Color(c);
+  const headM = mat(faceTex(c)), bodyM = mat(null, base);
+  const g = new THREE.Group();
+  const add = (w, h, d, x, y, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, 0); g.add(b); };
+  add(0.4, 0.4, 0.4, 0, 1.42, i % 5 === 3 ? M.missing : headM);          // some heads did not finish downloading
+  if (i % 4 === 1) g.children[0].rotation.z = 0.5;                       // some were installed crooked
+  if (i % 4 === 2) g.children[0].position.x = 0.16;
+  add(0.5, 0.62, 0.3, 0, 0.8, bodyM);
+  add(2.1, 0.14, 0.14, 0, 1.05, bodyM);            // t-pose. forever. (unless physics happens)
+  add(0.16, 0.5, 0.16, -0.15, 0.25, bodyM); if (i % 3) add(0.16, 0.5, 0.16, 0.15, 0.25, bodyM);     // legs sold separately
+  let x, z; do { x = rr(-60, 60); z = rr(-60, 60); } while (Math.hypot(x, z) < 8 || !isFree(x, z));
+  g.position.set(x, 0, z); scene.add(g);
+  return Object.assign({ name: 'gary ' + (i + 1), group: g, headM, bodyM, base, wobble: rnd() * 9, shadow: makeShadow(0.45), lungeCd: 0,
+    vel: new V3(), stam: 1, tired: false }, ragParts(headM, bodyM));
+});
+function standUp(g) {
+  g.rag = 0; g.lunge = false;
+  g.group.position.set(clamp(g.p[2].x, -MAP + 2, MAP - 2), 0, clamp(g.p[2].z, -MAP + 2, MAP - 2));
+  toShore(g.group.position, 0.6);
+  g.vel.set(0, 0, 0);
+  g.group.visible = true; g.ragGroup.visible = false;
+}
+
+// ---------- game state ----------
+let it = garys[0];          // who is IT: a gary object, or the string 'you'
+let tagCooldown = 3, survive = 0, best = 0, tagsMade = 0, lastTime = 0;
+try { best = +localStorage.getItem('armtag_best') || 0; } catch (e) {}
+const RED = new THREE.Color(0xff2222);
+
+function setIt(who, by) {
+  it = who; tagCooldown = 3;
+  garys.forEach(g => { const on = g === it; g.headM.color.set(on ? 0xff2222 : 0xffffff); g.bodyM.color.copy(on ? RED : g.base); });
+  if (who === 'you') {
+    best = Math.max(best, survive);
+    try { localStorage.setItem('armtag_best', String(Math.floor(best))); } catch (e) {}
+    survive = 0;
+    beep(110, 0.5, 'sawtooth');
+    toast('<b>' + by + '</b> tagged you. embarrassing.');
+  } else {
+    beepAt(who.group.position, 880, 0.15); setTimeout(() => beepAt(who.group.position, 1320, 0.2), 120);
+    if (by === 'you') { tagsMade++; toast('you tagged <b>' + who.name + '</b>. he will remember this.'); }
+  }
+}
+
+const dir = new V3(), meP = new V3(), want = new V3();
+function stepGarys(dt) {
+  const head = headNow;
+  meP.set(head.x, 0, head.z);
+  const myFeet = feetY(), meReachable = myFeet < 1.2 && myFeet > -0.5 && me.rag <= 0;     // garys can't swim, so the lake is safe... mostly
+  for (let gi = 0; gi < garys.length; gi++) {
+    const g = garys[gi], p = g.group.position;
+    g.lungeCd -= dt;
+    if (g.rag > 0) {
+      for (let i = 0; i < ragSteps; i++) stepVerlet(g);
+      const q = g.p[2];
+      // a floating gary drifts to the nearest shore (the tide. it's a lake. don't ask)
+      if (underwater(q) && ragSteps) {
+        const dx = LAKE_H - Math.abs(q.x - LAKE[0]), dz = LAKE_H - Math.abs(q.z - LAKE[1]);
+        tmp.set(dx < dz ? (q.x < LAKE[0] ? -1 : 1) : 0, 0, dx < dz ? 0 : (q.z < LAKE[1] ? -1 : 1)).multiplyScalar(0.012 * ragSteps);
+        for (let i = 0; i < g.p.length; i++) { g.p[i].add(tmp); g.pp[i].add(tmp); }
+      }
+      if (chop) drawRagdoll(g);
+      // an IT gary who threw himself at you can tag you mid-air
+      if (g.lunge && it === g && tagCooldown <= 0 && me.rag <= 0) for (const pt of g.p) if (pt.distanceTo(tmp.set(head.x, head.y - 0.4, head.z)) < 0.75) { setIt('you', g.name); knock(q); break; }
+      g.shadow.position.set(q.x, floorAt(q.x, q.y, q.z) + 0.03, q.z);
+      const stuckInLake = inLake(q.x, q.z) && lakeEdgeDist(q) > 2.5;
+      if (ragSettled(g, dt)) { if (stuckInLake) g.rag = 5; else standUp(g); }
+      continue;
+    }
+    let target = null, flee = false, speed = 2;
+    const fresh = !g.tired;
+    if (it === g) {
+      let bestD = p.distanceTo(meP) * (meReachable ? 1 : 1.5); target = meP;
+      for (const o of garys) if (o !== g && o.rag <= 0) { const d = p.distanceTo(o.group.position) * 1.6; if (d < bestD) { bestD = d; target = o.group.position; } }
+      speed = fresh ? 5.2 : 2.6;
+      // you are standing on something low, or swimming near the edge? he will throw himself at you
+      if (target === meP && !meReachable && me.rag <= 0 && myFeet < 3.2 && tagCooldown <= 0 && g.lungeCd <= 0 && fresh && p.distanceTo(meP) < 5) {
+        const T = 0.7;
+        dir.set((head.x - p.x) / T, (head.y - 1) / T + 4.9 * T, (head.z - p.z) / T);
+        ragdoll(g, dir); g.lunge = true; g.lungeCd = 7; g.stam -= 0.3;
+        continue;
+      }
+    } else {
+      target = it === 'you' ? meP : (it.rag > 0 ? it.p[2] : it.group.position);
+      const d = Math.hypot(p.x - target.x, p.z - target.z);
+      flee = true;
+      if (d > 14) target = null;                           // too far to care
+      else speed = d < 8 ? (fresh ? 4.8 : 2.6) : 2.2;      // jog away, sprint when it gets close
+    }
+    // garys get tired too
+    if (speed > 4) g.stam -= dt / 8; else g.stam += dt / (speed > 2.4 ? 14 : 6);
+    g.stam = clamp(g.stam, 0, 1);
+    if (g.stam <= 0) g.tired = true; else if (g.stam > 0.45) g.tired = false;
+    g.wobble += dt;
+    if (target) { dir.copy(target).sub(p); dir.y = 0; if (dir.lengthSq() > 0.0001) dir.normalize(); if (flee) dir.negate(); }
+    else { dir.set(Math.sin(g.wobble * 0.7), 0, Math.cos(g.wobble * 0.5)).multiplyScalar(0.5); speed = 1.2; }
+    if (tagCooldown > 0 && it === g) dir.set(0, 0, 0);   // IT has to stand there and think about it
+    // momentum: he can't stop or turn on the spot (worse in the rain)
+    want.copy(dir).multiplyScalar(speed);
+    g.vel.lerp(want, Math.min(1, dt * (raining ? 2 : 4.5)));
+    p.x += g.vel.x * dt; p.z += g.vel.z * dt;
+    // walls
+    for (const b of near(p.x, p.z)) {
+      if (b.max.y < 0.5 || b.min.y > 1.4) continue;
+      const R = 0.3;
+      if (p.x > b.min.x - R && p.x < b.max.x + R && p.z > b.min.z - R && p.z < b.max.z + R) {
+        const px = p.x - (b.min.x - R) < (b.max.x + R) - p.x ? (b.min.x - R) - p.x : (b.max.x + R) - p.x;
+        const pz = p.z - (b.min.z - R) < (b.max.z + R) - p.z ? (b.min.z - R) - p.z : (b.max.z + R) - p.z;
+        if (Math.abs(px) < Math.abs(pz)) { p.x += px; g.vel.x *= 0.5; } else { p.z += pz; g.vel.z *= 0.5; }
+      }
+    }
+    toShore(p, 0.5);                                      // no swimming
+    // people are solid: garys can't walk through each other, or through you
+    for (let j = gi + 1; j < garys.length; j++) {
+      const o = garys[j]; if (o.rag > 0) continue;
+      const dx = o.group.position.x - p.x, dz = o.group.position.z - p.z, d = Math.hypot(dx, dz);
+      if (d < 0.6 && d > 0.001) { const k = (0.6 - d) / d / 2; p.x -= dx * k; p.z -= dz * k; o.group.position.x += dx * k; o.group.position.z += dz * k; }
+    }
+    if (me.rag <= 0 && myFeet > -0.5 && myFeet < 1.5) {
+      const dx = p.x - head.x, dz = p.z - head.z, d = Math.hypot(dx, dz);
+      if (d < 0.5 && d > 0.001) { const k = (0.5 - d) / d; p.x += dx * k * 0.6; p.z += dz * k * 0.6; rig.position.x -= dx * k * 0.4; rig.position.z -= dz * k * 0.4; }
+    }
+    p.x = clamp(p.x, -MAP + 1, MAP - 1); p.z = clamp(p.z, -MAP + 1, MAP - 1);
+    const sp = Math.hypot(g.vel.x, g.vel.z);
+    if (sp > 0.3) {       // turns to face where he is going, at a human turning speed
+      let da = Math.atan2(g.vel.x, g.vel.z) - g.group.rotation.y;
+      da = Math.atan2(Math.sin(da), Math.cos(da));
+      g.group.rotation.y += clamp(da, -7 * dt, 7 * dt);
+    }
+    p.y = Math.abs(Math.sin(g.wobble * (4 + sp * 2))) * 0.03 * Math.min(3, sp);   // this is the walk cycle
+    g.shadow.position.set(p.x, 0.03, p.z);
+
+    // getting slapped by a fast VR hand
+    if (inVR && me.rag <= 0) for (const h of hands) {
+      if (h.v.length() > 2.2 && h.world.distanceTo(tmp.set(p.x, 0.9, p.z)) < 0.7) {
+        if (it === 'you' && tagCooldown <= 0) setIt(g, 'you');
+        ragdoll(g, tmp.copy(h.v).multiplyScalar(0.8).setY(Math.max(h.v.y * 0.8, 1.5)));
+        break;
+      }
+    }
+  }
+  if (tagCooldown > 0) return;
+  // tagging
+  if (it === 'you') {
+    if (me.rag > 0) return;
+    for (const g of garys) {
+      if (g.rag > 0) continue;
+      const gp = tmp2.copy(g.group.position); gp.y += 0.8;
+      let reach = Math.hypot(head.x - gp.x, head.z - gp.z) < 0.9 && Math.abs(myFeet - g.group.position.y) < 1.5;
+      if (inVR) for (const h of hands) if (h.world.distanceTo(gp) < 0.75) reach = true;
+      if (reach) { setIt(g, 'you'); return; }        // a tag is a touch. he only falls over if you actually hit him
+    }
+  } else if (it.rag <= 0) {
+    const p = it.group.position;
+    if (meReachable && p.distanceTo(meP) < 0.9) { const by = it; setIt('you', it.name); knock(by.group.position, by.vel); return; }
+    for (const o of garys) if (o !== it && o.rag <= 0 && p.distanceTo(o.group.position) < 0.9) {
+      const from = it; setIt(o, it.name);
+      if (from.vel.length() > 4) ragdoll(o, tmp.copy(from.vel).multiplyScalar(0.7).setY(1.5));     // a running tackle knocks him down
+      return;
+    }
+  }
+}
+// a gary running into you at full speed knocks you over. a gentle tag just shoves you
+function knock(from, v) {
+  headWorld(tmp); tmp.sub(from); tmp.y = 0; if (tmp.lengthSq() < 0.001) tmp.set(0, 0, 1);
+  tmp.normalize();
+  const sp = v ? v.length() : 5;
+  if (sp > 4) { ragdollMe(new V3(tmp.x * sp * 0.7, 2, tmp.z * sp * 0.7)); hurt(4, 'tackled'); }
+  else { vel.x += tmp.x * 2.5; vel.z += tmp.z * 2.5; }
+}
+
+// ---------- props: balls and crates, with weight ----------
+const props = [];
+const CRATE_STICKS = [];
+for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) CRATE_STICKS.push([a, b]);
+M.crate = mat(label('crate', '#b8843a', '#000'));
+function addBall(x, y, z, r) {
+  const beach = r >= 0.5;                               // big ones are beach balls: huge, and weigh nothing
+  const ballTex = tex(16, 16, (g) => { g.fillStyle = ['#f33', '#fd0', '#3af', '#fff', '#f7f'][props.length % 5]; g.fillRect(0, 0, 16, 16); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 6, 16, 3); g.fillRect(6, 0, 3, 16); });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 5, 3), mat(ballTex));
+  scene.add(mesh);
+  const m = beach ? 0.3 : 80 * 4.19 * r * r * r;
+  props.push({ kind: 'ball', mesh, p: new V3(x, y, z), v: new V3(), w: new V3(), r, m, held: null, safe: 0, shadow: makeShadow(r), bounce: beach ? 0.75 : 0.6, awake: true, wet: false,
+    drag: 0.282 * Math.PI * r * r / m, lift: Math.min(3, 1000 * 4.19 * r * r * r / m) });
+}
+function addCrate(x, y, z, r) {
+  const hs = r * 0.8, body = { p: [], pp: [], sticks: null, mins: [], r: 0.05, buoy: 0.5, grip: 0.45 };
+  for (let i = 0; i < 8; i++) { const c = new V3(x + (i & 1 ? hs : -hs), y + (i & 2 ? hs : -hs), z + (i & 4 ? hs : -hs)); body.p.push(c); body.pp.push(c.clone()); }
+  body.sticks = CRATE_STICKS.map(s => [s[0], s[1], 0, body.p[s[0]].distanceTo(body.p[s[1]])]);
+  // start with a random spin so they don't all land flat
+  const spin = new V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.04);
+  body.pp.forEach((q, i) => q.add(tmp.copy(body.p[i]).sub(new V3(x, y, z)).cross(spin)));
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(hs * 2 + 0.1, hs * 2 + 0.1, hs * 2 + 0.1), M.crate);
+  scene.add(mesh);
+  props.push({ kind: 'crate', mesh, body, p: new V3(x, y, z), v: new V3(), r, m: 60 * Math.pow(hs * 2, 3) + 1, held: null, safe: 0, shadow: makeShadow(r), awake: true, wet: false, calm: 0 });
+}
+// one way to push any prop around, whether it is a ball or a box made of points
+function propAddV(o, dv) { o.awake = true; o.calm = 0; o.v.add(dv); if (o.body) for (const q of o.body.pp) q.addScaledVector(dv, -H); }
+function propShift(o, d) { o.p.add(d); if (o.body) for (let i = 0; i < 8; i++) { o.body.p[i].add(d); o.body.pp[i].add(d); } }
+function propSetV(o, v) { o.awake = true; o.calm = 0; o.v.copy(v); if (o.body) for (let i = 0; i < 8; i++) o.body.pp[i].copy(o.body.p[i]).addScaledVector(v, -H); }
+for (let i = 0; i < 26; i++) { const x = rr(-11, 11), y = rr(0.4, 1), z = rr(-7, 11); if (i % 3 === 1) addCrate(x, y, z, rr(0.2, 0.34)); else addBall(x, y, z, i % 6 === 0 ? 0.55 : rr(0.14, 0.24)); }
+for (let i = 0; i < 30; i++) { const x = TOWN[0] + rr(-36, 36), y = rr(10, 14), z = TOWN[1] + rr(-36, 36); if (i % 2) addCrate(x, y, z, rr(0.2, 0.45)); else addBall(x, y, z, i % 10 === 0 ? 0.6 : rr(0.14, 0.26)); }
+for (let i = 0; i < 10; i++) addBall(MOUNT[0] + rr(-3, 3), 16 + i, MOUNT[1] + rr(-3, 3), rr(0.16, 0.3));   // roll them down the mountain
+addBall(TOWER[0], 40, TOWER[1], 0.6);
+for (let i = 0; i < 6; i++) { if (i % 2) addCrate(LAKE[0] + rr(-15, 15), 2, LAKE[1] + rr(-15, 15), 0.3); else addBall(LAKE[0] + rr(-15, 15), 2, LAKE[1] + rr(-15, 15), i ? 0.2 : 0.55); }   // things that float
+
+const n3 = new V3(), dv = new V3(), rel = new V3();
+function stepProps(dt, head) {
+  const feet = feetY(), windSp = wind.length();
+  for (let i = 0; i < props.length; i++) {
+    const o = props[i];
+    if (Math.abs(o.p.x - head.x) > 70 || Math.abs(o.p.z - head.z) > 70) continue;   // far away physics is turned off to save electricity
+    o.safe -= dt;
+    if (o.held) {
+      o.safe = 0.7;
+      propShift(o, tmp.copy(o.held.world).sub(o.p)); propSetV(o, o.held.v);
+      if (!o.held.grip) {
+        // heavy things do not leave your hand as fast as light things
+        dv.copy(o.held.v).multiplyScalar(1 / (1 + o.m / 10)); if (dv.length() > 20) dv.setLength(20);
+        propSetV(o, dv); o.held.held = null; o.held = null; beep(500, 0.05);
+      }
+    } else {
+      // hands: grab, or bat it away
+      if (inVR && me.rag <= 0) for (const h of hands) {
+        const d = h.world.distanceTo(o.p);
+        if (d < o.r + 0.16 && h.grip && !h.held) { o.held = h; h.held = o; break; }
+        if (d < o.r + 0.09 && d > 0.001) {
+          n3.copy(o.p).sub(h.world).divideScalar(d);
+          propShift(o, tmp.copy(n3).multiplyScalar(o.r + 0.09 - d));
+          const r = tmp.copy(h.v).sub(o.v).dot(n3);
+          if (r > 0) { propAddV(o, dv.copy(n3).multiplyScalar(r * 1.2 / (1 + o.m / 25))); if (r > 1) beep(260, 0.04); }
+        }
+      }
+      // you
+      const dx = o.p.x - head.x, dz = o.p.z - head.z, dh = Math.hypot(dx, dz);
+      if (me.rag <= 0 && dh < o.r + 0.3 && dh > 0.001 && o.p.y > feet - o.r && o.p.y < head.y + o.r) {
+        // how hard it hits depends on how heavy it is and how fast it is coming at you
+        const closing = Math.max(-((o.v.x - vel.x) * dx + (o.v.z - vel.z) * dz) / dh, -o.v.y - 3);
+        const mom = o.m * closing;
+        if (o.safe <= 0 && mom > 10) {
+          ragdollMe(new V3(o.v.x, Math.max(o.v.y, 1.5), o.v.z).multiplyScalar(Math.min(1, o.m / 12)));
+          hurt(mom * 1.1, 'hit by a ' + o.kind);
+          if (ko <= 0) toast('<b>bonk.</b> you got hit by a ' + o.kind + '.');
+          propAddV(o, dv.copy(o.v).multiplyScalar(-1.3)); o.safe = 1;
+        } else {
+          // walking into it: light things get kicked away, heavy things barely move and slow you down
+          propShift(o, tmp.set(dx / dh * (o.r + 0.3 - dh), 0, dz / dh * (o.r + 0.3 - dh)));
+          const sp = Math.max(0, (vel.x * dx + vel.z * dz) / dh), k = 1 / (1 + o.m / 20);
+          propAddV(o, dv.set(dx / dh * (sp * 1.2 * k + 0.2), sp * 0.3 * k, dz / dh * (sp * 1.2 * k + 0.2)));
+          if (o.m > 8 && sp > 0) { vel.x -= dx / dh * sp * (1 - k) * 0.5; vel.z -= dz / dh * sp * (1 - k) * 0.5; }
+        }
+      }
+      // garys: they kick things they walk into, and get knocked down by things with enough weight behind them
+      for (const g of garys) {
+        if (g.rag > 0) {
+          // a prop can also shove a body that is already on the floor
+          if (Math.abs(g.p[2].x - o.p.x) > 2 || Math.abs(g.p[2].z - o.p.z) > 2) continue;
+          for (let k = 0; k < g.p.length; k++) {
+            const q = g.p[k], d = q.distanceTo(o.p);
+            if (d < o.r + 0.09 && d > 0.001) { n3.copy(q).sub(o.p).divideScalar(d); q.addScaledVector(n3, o.r + 0.09 - d); g.pp[k].addScaledVector(n3, -Math.max(0, o.v.dot(n3)) * H * Math.min(1, o.m / 10)); }
+          }
+          continue;
+        }
+        const gp = g.group.position, gx = o.p.x - gp.x, gz = o.p.z - gp.z, gd = Math.hypot(gx, gz);
+        if (gd > o.r + 0.38 || gd < 0.001 || o.p.y > 1.7 + o.r) continue;
+        const closing = Math.max(-((o.v.x - g.vel.x) * gx + (o.v.z - g.vel.z) * gz) / gd, -o.v.y - 3);
+        if (o.m * closing > 10) {
+          ragdoll(g, tmp.copy(o.v).multiplyScalar(Math.min(1, o.m / 12)).setY(Math.max(o.v.y, 1.5)));
+          propAddV(o, dv.copy(o.v).multiplyScalar(-1.3));
+        } else {
+          propShift(o, tmp.set(gx / gd * (o.r + 0.38 - gd), 0, gz / gd * (o.r + 0.38 - gd)));
+          const sp = Math.max(0, (g.vel.x * gx + g.vel.z * gz) / gd), k = 1 / (1 + o.m / 20);
+          if (sp > 0.2) propAddV(o, dv.set(gx / gd * sp * 1.2 * k, sp * 0.3 * k, gz / gd * sp * 1.2 * k));
+        }
+      }
+      if (me.rag > 0 && Math.abs(me.p[2].x - o.p.x) < 2 && Math.abs(me.p[2].z - o.p.z) < 2) for (let k = 0; k < me.p.length; k++) {
+        const q = me.p[k], d = q.distanceTo(o.p);
+        if (d < o.r + 0.09 && d > 0.001) { n3.copy(q).sub(o.p).divideScalar(d); q.addScaledVector(n3, o.r + 0.09 - d); me.pp[k].addScaledVector(n3, -Math.max(0, o.v.dot(n3)) * H * Math.min(1, o.m / 10)); }
+      }
+
+      if (o.kind === 'ball') {
+        // light things get moved by the wind even when they are lying still
+        if (!o.awake && o.drag * windSp * windSp > 0.6) o.awake = true;
+        if (o.awake) {
+          const wet = underwater(o.p);
+          if (wet !== o.wet) { o.wet = wet; if (o.v.length() > 1.5) splash(o.p, o.r > 0.3); }
+          o.v.y -= 9.8 * propGrav * dt;
+          if (wet) { o.v.y += 9.8 * (1 + o.lift) * Math.min(1, (WATER_Y - o.p.y) / o.r + 0.5) * dt; o.v.multiplyScalar(1 - Math.min(1, dt * 3)); }   // it floats if it is lighter than water
+          else { rel.copy(o.v).sub(wind); o.v.addScaledVector(rel, -Math.min(1, o.drag * rel.length() * dt)); }      // air drag, relative to the wind
+          o.p.addScaledVector(o.v, dt);
+          if (sphereVsBoxes(o.p, o.r, push) && push.lengthSq() > 0) {
+            o.p.add(push);
+            n3.copy(push).normalize();
+            const vn = o.v.dot(n3);
+            if (vn < 0) { if (vn < -2.5) beepAt(o.p, 90 + 40 / o.r, 0.04, 'triangle', clamp(-vn * 0.012 * Math.min(2, o.m), 0.01, 0.12)); o.v.addScaledVector(n3, -(1 + (vn > -1 ? 0 : o.bounce)) * vn); }
+            o.v.multiplyScalar(1 - Math.min(1, dt * 0.7));                 // rolling resistance
+            o.w.crossVectors(n3, o.v).divideScalar(o.r);                   // it rolls: the spin matches how fast it moves along the ground
+            if (o.v.lengthSq() < 0.012 && o.drag * windSp * windSp < 0.5) { o.v.set(0, 0, 0); o.w.set(0, 0, 0); o.awake = false; }
+          }
+          const wl = o.w.length();
+          if (wl > 0.01) o.mesh.rotateOnWorldAxis(tmp.copy(o.w).divideScalar(wl), wl * dt);
+          if (o.p.y < -30) { o.p.set(SPAWN.x + Math.random() * 4 - 2, 6, SPAWN.z - 3); o.v.set(0, 0, 0); }
+          o.p.x = clamp(o.p.x, -MAP, MAP); o.p.z = clamp(o.p.z, -MAP, MAP);
+        }
+      } else if (o.awake) {
+        // a crate is 8 corners held rigid: it tumbles, lands on edges and tips over
+        for (let k = 0; k < ragSteps; k++) stepVerlet(o.body);
+        o.p.set(0, 0, 0); o.v.set(0, 0, 0);
+        for (let k = 0; k < 8; k++) { o.p.add(o.body.p[k]); o.v.add(o.body.p[k]).sub(o.body.pp[k]); }
+        o.p.multiplyScalar(1 / 8); o.v.multiplyScalar(1 / 8 / H);
+        const wet = underwater(o.p);
+        if (wet !== o.wet) { o.wet = wet; if (o.v.length() > 1.5) splash(o.p, true); }
+        let wob = 0; for (let k = 0; k < 8; k++) wob = Math.max(wob, o.body.p[k].distanceToSquared(o.body.pp[k]));
+        o.calm = wob < 0.000004 ? o.calm + dt : 0;
+        if (o.calm > 1 && !wet) o.awake = false;
+        if (o.p.y < -30) propShift(o, tmp.set(SPAWN.x - o.p.x, 6 - o.p.y, SPAWN.z - 3 - o.p.z));
+      }
+      // props bump each other, and the heavier one wins
+      for (let j = i + 1; j < props.length; j++) {
+        const q = props[j]; if (q.held) continue;
+        const R = o.r + q.r;
+        if (Math.abs(q.p.x - o.p.x) > R || Math.abs(q.p.z - o.p.z) > R) continue;
+        const d = o.p.distanceTo(q.p);
+        if (d >= R || d < 0.001) continue;
+        n3.copy(q.p).sub(o.p).divideScalar(d);
+        const im1 = 1 / o.m, im2 = 1 / q.m, r = tmp.copy(o.v).sub(q.v).dot(n3);
+        if (r > 0.05 || o.awake || q.awake) {
+          propShift(o, tmp.copy(n3).multiplyScalar(-(R - d) * im1 / (im1 + im2))); propShift(q, tmp.copy(n3).multiplyScalar((R - d) * im2 / (im1 + im2)));
+        }
+        if (r > 0.05) {
+          const j2 = 1.6 * r / (im1 + im2);
+          propAddV(o, dv.copy(n3).multiplyScalar(-j2 * im1)); propAddV(q, dv.copy(n3).multiplyScalar(j2 * im2));
+          if (r > 2) beepAt(o.p, 150, 0.03, 'triangle', 0.04);
+        }
+      }
+    }
+    o.mesh.position.copy(o.p);
+    if (o.body) {
+      const B = o.body.p;
+      bX.copy(B[1]).sub(B[0]).normalize(); bY.copy(B[2]).sub(B[0]); bZ.crossVectors(bX, bY).normalize(); bY.crossVectors(bZ, bX);
+      o.mesh.quaternion.setFromRotationMatrix(bM.makeBasis(bX, bY, bZ));
+    }
+    o.shadow.position.set(o.p.x, Math.max(floorAt(o.p.x, o.p.y, o.p.z), inLake(o.p.x, o.p.z) ? WATER_Y : -100) + 0.03, o.p.z);
+  }
+}
+
+// flat-screen shove: a real push, not a superpower. light things fly, heavy things budge
+function shove(head) {
+  shoveAnim = 1; beep(180, 0.06); stam = Math.max(0, stam - 0.06);
+  const f = tmp2.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  for (const g of garys) {
+    if (g.rag > 0) continue;
+    dir.set(g.group.position.x - head.x, 0.9 - head.y, g.group.position.z - head.z);
+    const d = dir.length();
+    if (d < 1.9 && dir.dot(f) / d > 0.45) {
+      if (it === 'you' && tagCooldown <= 0) setIt(g, 'you');
+      const run = Math.max(0, vel.x * f.x + vel.z * f.z);        // a running shove is harder
+      ragdoll(g, new V3(f.x * (3.2 + run * 0.6), 1.6, f.z * (3.2 + run * 0.6)));
+    }
+  }
+  for (const o of props) {
+    dir.copy(o.p).sub(head); const d = dir.length();
+    if (d < 2.2 + o.r && dir.dot(f) / d > 0.45) { propAddV(o, dv.copy(f).multiplyScalar(Math.min(12, 45 / o.m)).setY(Math.min(4, 14 / o.m))); o.safe = 0.7; }
+  }
+}
+
+// ---------- sky: the sun goes around now, and there is wind ----------
+const DAY = new THREE.Color(0x3b6cff), NIGHT = new THREE.Color(0x05061a), DUSK = new THREE.Color(0xff7a3d), GREY = new THREE.Color(0x778088), sky = new THREE.Color();
+let windT = 0;
+function stepSky(dt, head) {
+  dayT = (dayT + dt / 240) % 1;
+  const a = dayT * Math.PI * 2, s = Math.sin(a), day = clamp((s + 0.15) / 0.4, 0, 1);
+  dir.set(Math.cos(a), s, 0.35).normalize();
+  sky.copy(NIGHT).lerp(DAY, day);
+  sky.lerp(DUSK, clamp(1 - Math.abs(s) * 4, 0, 1) * 0.6);
+  if (raining) sky.lerp(GREY, 0.6 * day + 0.1);
+  if (ko > 0) sky.setRGB(0, 0, 0);
+  scene.fog.color.copy(sky); scene.background.setRGB(crush(sky.r), crush(sky.g), crush(sky.b));
+  scene.fog.far = ko > 0 ? 2.5 : raining ? 32 : 55; scene.fog.near = ko > 0 ? 0.1 : raining ? 6 : 14;     // passing out: everything goes dark
+  sunLight.position.copy(dir); sunLight.intensity = 0.75 * day;
+  ambient.intensity = 0.3 + 0.45 * day;
+  shadowMat.opacity = 0.12 + 0.25 * day;
+  sun.position.copy(head).addScaledVector(dir, 300); sun.lookAt(head);
+  moon.position.copy(head).addScaledVector(dir, -300); moon.lookAt(head);
+  // wind: gusty, changes direction slowly, much stronger in the rain
+  windT += dt;
+  const gust = (raining ? 7 : 2.2) * (0.55 + 0.45 * Math.sin(windT * 0.37) * Math.sin(windT * 0.11 + 1));
+  wind.set(Math.cos(windT * 0.03) * gust, 0, Math.sin(windT * 0.03) * gust);
+  clouds.position.x = (clouds.position.x + dt * (1 + wind.x)) % 200;
+  // weather
+  rainTimer -= dt;
+  if (rainTimer < 0) {
+    raining = !raining; rainTimer = raining ? 35 : 70 + Math.random() * 60; rain.visible = raining;
+    toast(raining ? '<b>Notice:</b> it is raining. the ground is slippery and the wind will take your beach ball.' : '<b>Notice:</b> rain trial expired.');
+  }
+  if (raining) {
+    for (let i = 0; i < RAIN_N * 3; i += 3) {       // rain falls at a slant when it is windy
+      rainPos[i + 1] -= 16 * dt; if (rainPos[i + 1] < 0) rainPos[i + 1] += 20;
+      rainPos[i] += wind.x * dt; if (rainPos[i] > 15) rainPos[i] -= 30; else if (rainPos[i] < -15) rainPos[i] += 30;
+      rainPos[i + 2] += wind.z * dt; if (rainPos[i + 2] > 15) rainPos[i + 2] -= 30; else if (rainPos[i + 2] < -15) rainPos[i + 2] += 30;
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+    rain.position.set(head.x, Math.max(0, feetY()) - 2, head.z);
+  }
+}
+
+// ---------- hands on screen ----------
+const shoulder = new V3();
+function drawHands() {
+  right.set(1, 0, 0).applyQuaternion(camera.quaternion).applyQuaternion(rig.quaternion); right.y = 0; right.normalize();
+  hands.forEach((h, i) => {
+    h.world.copy(h.pos).applyQuaternion(rig.quaternion).add(rig.position);
+    h.mesh.position.copy(h.world);
+    if (inVR) h.mesh.quaternion.copy(rig.quaternion).multiply(h.ctrl.quaternion); else h.mesh.rotation.set(0, yaw, 0);
+    headWorld(shoulder).addScaledVector(right, i ? 0.2 : -0.2); shoulder.y -= 0.25;
+    h.arm.position.copy(shoulder).add(h.world).multiplyScalar(0.5);
+    h.arm.lookAt(h.world); h.arm.scale.set(0.09, 0.09, Math.max(0.01, shoulder.distanceTo(h.world) - 0.1));
+  });
+}
+
+// ---------- hud ----------
+let hudTimer = 0, excuseTimer = 8;
+const bar = v => '|'.repeat(Math.round(clamp(v, 0, 1) * 10)).padEnd(10, '.');
+function drawHud(dt, head) {
+  hudTimer -= dt; excuseTimer -= dt;
+  if (excuseTimer < 0) { excuseTimer = 12 + Math.random() * 10; toast(EXCUSES[Math.floor(Math.random() * EXCUSES.length)]); }
+  if (hurtFlash > 0 || $('hurt').style.opacity > 0) { hurtFlash = Math.max(0, hurtFlash - dt * 0.8); $('hurt').style.opacity = ko > 0 ? 0 : hurtFlash; }
+  if (hudTimer > 0) return;
+  hudTimer = 0.33;
+  const youIt = it === 'you';
+  const ip = youIt ? null : (it.rag > 0 ? it.p[2] : it.group.position);
+  const far = youIt ? '' : ' (' + Math.round(Math.hypot(ip.x - head.x, ip.z - head.z)) + 'm away)';
+  const line = itUndefined ? 'undefined is it. RUN??' : youIt ? 'YOU ARE IT!!! go tag a gary' : it.name.toUpperCase() + ' is it. RUN';
+  const hr = Math.floor((dayT * 24 + 6) % 24), tagged = modOn.tags ? tagsMade + garys.length + ' (price)' : tagsMade;
+  $('hud').textContent = tr('FPS: ' + ['20', '20', '20', '-4', 'NaN', 'yes'][Math.floor(Math.random() * 6)] + (modOn.hd ? ' (HD)' : '') + '\nbugs: ' + bugCount() + '/' + bugList().length + (bug ? ' (one is happening)' : '') + '\nBUDGET: ' + (modOn.money ? '$999999999 (there is no shop)' : '$0.00 (we are in debt)') + '\nhelth:  ' + (modOn.god ? '||||||||||||||||||| GOD' : bar(hp / 100) + ' ' + Math.round(hp)) + '\nstamna: ' + bar(stam) + (winded ? ' (wheezing)' : '') +
+    '\ntime: ' + hr + ':00' + (raining ? ' (raining)' : '') + '  wind: ' + wind.length().toFixed(0) + ' m/s' +
+    '\nnot it for: ' + Math.floor(survive) + 's\nbest: ' + Math.floor(Math.max(best, survive)) + 's\ngarys tagged: ' + tagged + (modOn.speed ? '\nspeed: x1.00001' : '') + (modCount() ? '\nmods on: ' + modCount() + ' (useful: 0)' : ''));
+  $('status').textContent = tr(ko > 0 ? 'you are unconscious' : line + far);
+  $('status').style.color = youIt ? '#f22' : '#0f0';
+  const g = boardCanvas.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = youIt ? '#f00' : '#00a'; g.font = 'bold 20px Comic Sans MS, cursive'; g.textAlign = 'center';
+  g.fillText(tr(line), 128, 28, 244);
+  g.fillStyle = '#000'; g.font = '16px Comic Sans MS, cursive';
+  g.fillText(tr(youIt ? 'slap one. any of them' : 'he is' + far.replace(/[()]/g, '')), 128, 52, 244);
+  g.fillText(tr('health: ' + Math.round(hp) + '   not it for: ' + Math.floor(survive) + 's'), 128, 76, 244);
+  g.fillText(tr('best: ' + Math.floor(Math.max(best, survive)) + 's   garys tagged: ' + tagged), 128, 100, 244);
+  g.fillStyle = '#999'; g.font = '11px Times New Roman, serif';
+  g.fillText(tr('bugs found: ' + bugCount() + '/' + bugList().length), 128, 120);
+  boardTex.needsUpdate = true;
+}
+
+// ---------- cheap animation: garys and objects only visibly move 8 times a second ----------
+// (the game underneath still runs properly. it just refuses to show you)
+let chop = true, chopT = 0;
+const choppy = [];
+for (const g of garys) choppy.push({ o: g.group, p: new V3(), q: new THREE.Quaternion() }, { o: g.shadow, p: new V3(), q: new THREE.Quaternion() });
+for (const o of props) choppy.push({ o: o.mesh, prop: o, p: new V3(), q: new THREE.Quaternion() }, { o: o.shadow, p: new V3(), q: new THREE.Quaternion() });
+const realP = new V3(), realQ = new THREE.Quaternion();
+function swapChoppy() {
+  for (const c of choppy) {
+    if (c.prop && c.prop.held) { c.p.copy(c.o.position); c.q.copy(c.o.quaternion); continue; }
+    realP.copy(c.o.position); realQ.copy(c.o.quaternion);
+    c.o.position.copy(c.p); c.o.quaternion.copy(c.q);
+    c.p.copy(realP); c.q.copy(realQ);
+  }
+}
+const notDrawn = [], blobs = new THREE.InstancedMesh(shadowGeo, shadowMat, 256);
+blobs.frustumCulled = false; scene.add(blobs);
+const saved = choppy.map(() => ({ p: new V3(), q: new THREE.Quaternion() }));
+function renderBadly() {
+  if (chop) saved.forEach((v, i) => { v.p.copy(choppy[i].o.position); v.q.copy(choppy[i].o.quaternion); });
+  choppy.forEach((c, i) => { c.p.copy(saved[i].p); c.q.copy(saved[i].q); });
+  swapChoppy();                    // show the old pose
+  // things behind the fog are not drawn, and all the shadows are drawn in one go. you can not see the difference, but a headset can
+  const far = scene.fog.far + 10; let n = 0;
+  for (const { o } of choppy) if (o.visible) {
+    const round = o.geometry === shadowGeo, d = o.position.distanceTo(headNow);
+    if (round && d < Math.min(far, 22) && n < 256) { o.updateMatrix(); blobs.setMatrixAt(n++, o.matrix); }
+    if (round || d > far) { o.visible = false; notDrawn.push(o); }
+  }
+  blobs.count = n; blobs.instanceMatrix.needsUpdate = true;
+  const bg = scene.background;
+  if (trails && !renderer.xr.isPresenting) { scene.background = null; renderer.autoClear = false; renderer.clearDepth(); }
+  renderer.render(scene, camera);
+  scene.background = bg; renderer.autoClear = true;
+  for (const o of notDrawn) o.visible = true;
+  notDrawn.length = 0;
+  swapChoppy();                    // put the real one back
+}
+
+// ---------- music (by nobody, for nobody) ----------
+let musicOn = true, musicT = 0, musicI = 0;
+const TUNE = [262, 262, 311, 0, 233, 262, 0, 370, 262, 0, 196, 185, 0, 0, 262, 277];
+function stepMusic(dt) {
+  musicT -= dt;
+  if (stuckNote) { if (musicT <= 0) { musicT = 0.13; beep(stuckNote, 0.09, 'square', 0.02); } return; }
+  if (!musicOn || ko > 0 || musicT > 0) return;
+  musicT = 0.24 + Math.random() * 0.05;          // the drummer is also nobody
+  const n = TUNE[musicI++ % TUNE.length];
+  if (n) beep(n * (0.97 + Math.random() * 0.06), 0.16, 'square', 0.014);
+}
+function toggleMusic() { musicOn = !musicOn; toast(musicOn ? '<b>Notice:</b> music is back. sorry.' : '<b>Notice:</b> music off. good choice.'); }
+addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleMusic(); });
+$('bMusic').addEventListener('click', toggleMusic);
+
+// ---------- the bugs. every one of these is on purpose ----------
+let grav = 1, noFloor = false, safeFall = false, trails = false, roll = 0, itUndefined = false, stuckNote = 0, wantBug = false;
+let bug = null, bugT = 0, bugWait = 7, lastBug = '', doorCd = 0;
+const BUG_NAMES = {
+  moon: 'gravity.dll is out of date', floor: 'the floor is only decorative', noodle: 'garys were made of noodles', float: 'objects forgot to fall',
+  trails: 'the screen forgot to wipe itself', tilt: 'the camera fell over', sun: 'sun.png fell out of the sky', hands: 'hands.fbx imported at the wrong size',
+  clones: 'gary keeps leaving himself behind', textures: 'somebody shuffled the textures', selftag: 'gary tagged himself. nobody knows what to do', music: 'the song got stuck', lag: 'lag (in a game with no internet)',
+  jump: 'jump height was missing a decimal point', door: 'this door goes to a different door',
+  gBig: 'this gary is too big', gTiny: 'this gary is too small', gSunk: 'this gary is in the floor', gFlat: 'this gary walks lying down', gUp: 'this gary is upside down', gSpin: 'this gary will not stop spinning', gHead: 'this garys head is somewhere else',
+};
+const FLAT_ONLY = ['floor', 'trails', 'tilt', 'lag'];       // these ones would make you sick in a headset
+const bugList = () => Object.keys(BUG_NAMES).filter(k => !inVR || !FLAT_ONLY.includes(k));
+let foundBugs = {};
+try { foundBugs = JSON.parse(localStorage.getItem('armtag_bugs')) || {}; } catch (e) {}
+const bugCount = () => bugList().filter(k => foundBugs[k]).length;
+function foundBug(k) {
+  if (foundBugs[k]) return;
+  foundBugs[k] = 1;
+  try { localStorage.setItem('armtag_bugs', JSON.stringify(foundBugs)); } catch (e) {}
+  toast('<b>BUG FOUND ' + bugCount() + '/' + bugList().length + ':</b> ' + BUG_NAMES[k]);
+  beep(600, 0.1); setTimeout(() => beep(900, 0.15), 110);
+  if (bugCount() === bugList().length) toast('<b>YOU FOUND EVERY BUG!</b> we have fixed 0 of them.');
+}
+
+// seven of the garys are just permanently wrong
+garys.forEach((g, i) => {
+  const inner = new THREE.Group(); while (g.group.children.length) inner.add(g.group.children[0]);
+  g.group.add(inner); g.inner = inner; g.wrong = { 1: 'gBig', 3: 'gTiny', 5: 'gSunk', 7: 'gFlat', 9: 'gUp', 11: 'gSpin', 13: 'gHead' }[i];
+  if (g.wrong === 'gBig') inner.scale.setScalar(2.6);
+  if (g.wrong === 'gTiny') inner.scale.setScalar(0.35);
+  if (g.wrong === 'gSunk') inner.position.y = -0.85;
+  if (g.wrong === 'gFlat') { inner.rotation.x = -Math.PI / 2; inner.position.set(0, 0.2, 0.8); }
+  if (g.wrong === 'gUp') { inner.rotation.z = Math.PI; inner.position.y = 1.62; }
+  if (g.wrong === 'gHead') inner.children[0].position.set(0.9, 2.3, 0);
+});
+
+const clones = [], shuffled = Object.values(M).filter(m => m.map), realMaps = shuffled.map(m => m.map), stickLen = RAG_STICKS.map(s => s[3]), past = [];
+const wakeProps = () => props.forEach(o => { o.awake = true; o.calm = 0; });
+const BUGS = {
+  moon: { t: 9, start() { grav = 0.15; vel.y = Math.max(vel.y, 2); }, step() { safeFall = true; }, end() { grav = 1; } },
+  // you fall through the world, and then the world catches you from above
+  floor: { t: 14, start() { noFloor = true; grounded = false; safeFall = true; },
+    step() { if (noFloor && feetY() < -14) { noFloor = false; rig.position.y = 32; vel.y = -6; toast('<b>Notice:</b> you fell off the bottom, so we put you back on the top.'); } if (!noFloor && grounded) bugT = 0; }, end() { noFloor = false; if (feetY() < -0.5 && !inLake(rig.position.x, rig.position.z)) { rig.position.y = 1; vel.y = 0; } } },
+  noodle: { t: 9, start() { RAG_STICKS.forEach((s, i) => { s[3] = stickLen[i] * (i < 9 ? 2.6 : 1.6); });
+      garys.map(g => [g, g.group.position.distanceTo(headNow)]).sort((a, b) => a[1] - b[1]).slice(0, 6).forEach(([g]) => { if (g.rag <= 0) { ragdoll(g, new V3(Math.random() * 6 - 3, 6, Math.random() * 6 - 3)); g.daze = 6; } }); },
+    end() { RAG_STICKS.forEach((s, i) => { s[3] = stickLen[i]; }); garys.forEach(g => { g.daze = 1.2; }); } },
+  float: { t: 7, start() { propGrav = -0.1; wakeProps(); }, step() { wakeProps(); }, end() { propGrav = 1; wakeProps(); } },
+  trails: { t: 7, start() { trails = true; }, end() { trails = false; } },
+  tilt: { t: 8, end() {} },
+  sun: { t: 10, start() { camera.getWorldDirection(tmp); tmp.y = 0; tmp.normalize(); sunSpot.copy(headNow).addScaledVector(tmp, 24); sunFall = 40; },
+    step(dt) { sunFall = Math.max(5, sunFall - dt * 30); sun.position.set(sunSpot.x, sunFall, sunSpot.z); sun.scale.setScalar(0.3); sun.lookAt(headNow); }, end() { sun.scale.setScalar(1); } },
+  hands: { t: 9, start() { hands.forEach((h, i) => h.mesh.scale.setScalar(inVR ? 3 : i ? 5 : 1.8)); }, end() { hands.forEach(h => h.mesh.scale.setScalar(1)); } },
+  clones: { t: 8, start() { cloneT = 0; }, step(dt) { cloneT -= dt; if (cloneT > 0) return; cloneT = 0.45;
+      for (const g of garys) if (g.rag <= 0 && clones.length < (inVR ? 16 : 60) && g.group.position.distanceTo(headNow) < 35) { const c = g.group.clone(); scene.add(c); clones.push(c); } },
+    end() { clones.forEach(c => scene.remove(c)); clones.length = 0; } },
+  textures: { t: 10, start() { const k = 1 + Math.floor(Math.random() * (shuffled.length - 1)); shuffled.forEach((m, i) => { m.map = realMaps[(i + k) % realMaps.length]; }); }, end() { shuffled.forEach((m, i) => { m.map = realMaps[i]; }); } },
+  selftag: { t: 7, start() { if (it !== 'you') setIt(it, it.name); itUndefined = true; hudTimer = 0; }, end() { itUndefined = false; } },
+  music: { t: 6, start() { stuckNote = 330; }, end() { stuckNote = 0; } },
+  lag: { t: 5, start() { lagN = 0; }, step() { const due = Math.floor((5 - bugT) / 1.4); if (due > lagN && past.length) { lagN = due; rig.position.copy(past[0]); vel.set(0, 0, 0); past.length = 0; beep(120, 0.08); } }, end() {} },
+};
+const sunSpot = new V3(); let sunFall = 0, cloneT = 0, lagN = 0, pastT = 0;
+function startBug(k) { endBug(); bug = k; lastBug = k; bugT = BUGS[k].t; if (BUGS[k].start) BUGS[k].start(); foundBug(k); }
+function endBug() { if (!bug) return; const b = BUGS[bug]; bug = null; b.end(); bugWait = 5 + Math.random() * 6; }
+function stepBugs(dt) {
+  const ok = me.rag <= 0 && ko <= 0 && frozenOk();
+  if (bug) { bugT -= dt; if (BUGS[bug].step && (ok || bug === 'sun')) BUGS[bug].step(dt); if (bugT <= 0) endBug(); }
+  else if (ok) bugWait -= dt;
+  if (ok && (wantBug || !bug && bugWait <= 0)) {
+    // ones you have not seen yet come first
+    let l = bugList().filter(k => BUGS[k] && k !== lastBug); const fresh = l.filter(k => !foundBugs[k]); if (fresh.length) l = fresh;
+    startBug(l[Math.floor(Math.random() * l.length)]);
+  }
+  wantBug = false;
+  if (!inVR && me.rag <= 0) { const want = bug === 'tilt' ? 0.5 : 0; roll += (want - roll) * Math.min(1, dt * 3); camera.rotation.z = roll; }
+  pastT -= dt; if (pastT <= 0 && ok) { pastT = 0.1; past.push(rig.position.clone()); if (past.length > 14) past.shift(); }
+  for (const g of garys) {
+    if (g.wrong === 'gSpin') g.inner.rotation.y += dt * 14;
+    if (g.wrong && g.rag <= 0 && !foundBugs[g.wrong] && seenBy(g.group.position)) foundBug(g.wrong);
+  }
+  // doors
+  doorCd -= dt;
+  if (ok && doorCd <= 0 && feetY() < 1) for (const d of DOORS) if (Math.abs(headNow.x - d[0]) < 0.8 && Math.abs(headNow.z - d[1]) < 0.75) {
+    const o = DOORS.filter(q => q !== d)[Math.floor(Math.random() * (DOORS.length - 1))];
+    rig.position.x += o[0] - headNow.x; rig.position.z += o[1] + 1.4 - headNow.z; vel.set(0, 0, 0); past.length = 0; doorCd = 1.5; beep(500, 0.2); foundBug('door'); break;
+  }
+}
+const frozenOk = () => started;
+const DOORS = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) DOORS.push([TOWN[0] - 30 + i * 15, TOWN[1] - 30 + j * 15 + 4.1]);
+function seenBy(p) { camera.getWorldDirection(tmp); tmp2.set(p.x - headNow.x, 0.8 - headNow.y, p.z - headNow.z); const d = tmp2.length(); return d < 13 && tmp.dot(tmp2) / (d || 1) > 0.75; }
+addEventListener('keydown', e => { if (e.code === 'KeyB' && !e.repeat) wantBug = true; });
+$('bBug').addEventListener('click', () => { wantBug = true; });
+
+// ---------- the mod menu: 30 mods. every one of them works. none of them help ----------
+const MW = 260, MH = 330, ROWS = 6, ROW_Y = 60, ROW_H = 30, MSG_Y = 242, NAV_Y = 298;     // one drawing, used as a page element on flat screen and as a sign in VR
+const MENU_COLORS = [['#663300', 'brown'], ['#7a4a1e', 'other brown'], ['#331400', 'brown (dark mode)'], ['#996633', 'premium brown']];
+const modCv = $('mods'), modG = modCv.getContext('2d'), WHITE = new THREE.Color(0xffffff);
+const modOn = {};
+let modOpen = false, modPage = 0, modSel = 0, modMsg = '', modLoad = -1, modBan = 0, modBack = 0, modColor = 0, modLock = false, chase = 0;
+const once = fn => { let v; return () => v || (v = fn()); };
+const mv = new V3(), mv2 = new V3(), tip = new V3();
+
+// signs that have to be translated when the language is set to gary
+const engMaps = realMaps.slice(), langEls = ['watermark', 'ad', 'bMusic', 'bBug', 'bMods', 'bFlop', 'bShove', 'bRun', 'bWalk', 'bJump'].map(id => [$(id), $(id).innerHTML]), modSigns = [];
+let garyMaps = null, garyGrass = null;
+function signMap(s) { const t = label(allGary ? 'gary' : s.text, s.bg, s.fg); if (s.zoom) { t.repeat.set(0.7, 0.34); t.offset.set(0.15, 0.32); } return t; }
+function sign(text, bg, fg, zoom, extra) { const s = { text, bg, fg, zoom }; s.m = flat(signMap(s), 0xffffff, extra); modSigns.push(s); return s.m; }
+function setLang(on) {
+  allGary = on;
+  langEls.forEach(([el, html]) => { el.innerHTML = tr(html); });
+  garyMaps = garyMaps || engMaps.map(t => t.lab ? label('gary', t.lab[1], t.lab[2]) : t);
+  garyGrass = garyGrass || grassArt('gary');
+  shuffled.forEach((m, i) => { realMaps[i] = (on ? garyMaps : engMaps)[i]; if (bug !== 'textures') m.map = realMaps[i]; });
+  water.material.map = (on ? garyMaps : engMaps)[shuffled.indexOf(M.water)];
+  modSigns.forEach(s => { s.m.map = signMap(s); });
+  groundTexs.forEach(t => { t.image = (on ? garyGrass : grassTex).image; t.needsUpdate = true; });
+  hudTimer = 0;
+}
+
+// a cloud of cubes. special effects cost extra, so there is one
+const puffs = once(() => Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(unitBox, flat(null, [0xffffff, 0xffff00, 0xff00ff][i % 3])); m.visible = false; scene.add(m); return { m, v: new V3(), t: 0 }; }));
+let puffing = 0;
+function poof(p) { puffing = 0.7; for (const q of puffs()) { q.m.position.copy(p); q.v.set(Math.random() * 6 - 3, Math.random() * 4, Math.random() * 6 - 3); q.t = 0.7; q.m.visible = true; } }
+const ahead = (out, d) => { camera.getWorldDirection(out); return out.multiplyScalar(d).add(headNow); };
+function aheadFlat(out) { camera.getWorldDirection(out); out.y = 0; if (out.lengthSq() < 0.001) out.set(0, 0, -1); return out.normalize(); }
+
+// FLY: it is a fly
+const fly = once(() => {
+  const g = new THREE.Group(), body = new THREE.Mesh(unitBox, flat(null, 0x111111, { fog: false })); body.scale.set(0.07, 0.06, 0.11); g.add(body);
+  g.wings = [-1, 1].map(s => { const w = new THREE.Mesh(unitBox, flat(null, 0xffffff, { fog: false })); w.scale.set(0.09, 0.012, 0.06); w.position.set(s * 0.07, 0.04, 0); g.add(w); return w; });
+  scene.add(g); return g;
+});
+const flyC = new V3(); let flyT = 0, buzzT = 0;
+// PLATFORMS: they go on the floor
+const plats = once(() => Array.from({ length: 10 }, (_, i) => { const m = new THREE.Mesh(unitBox, flat(null, [0xff0000, 0xffff00, 0x00ff00, 0x00ffff, 0xff00ff][i % 5])); m.scale.set(0.9, 0.06, 0.9); scene.add(m); return m; }));
+const platP = new V3(); let platN = 0;
+// GARY ESP: a box around every gary you were already looking at
+const espBox = once(() => {
+  const line = new THREE.LineBasicMaterial({ color: 0xff0000, fog: false }), edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(2.2, 1.8, 0.6)), tag = sign('gary', '#f00', '#fff', true, { fog: false });
+  return garys.map(g => {
+    const e = new THREE.Group(), k = g.inner.scale.x, b = new THREE.LineSegments(edges, line), l = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.62), tag);
+    b.scale.setScalar(k); b.position.y = 0.9 * k; l.position.y = 1.8 * k + 0.4; e.add(b, l); e.sign = l; e.visible = false; g.group.add(e); return e;
+  });
+});
+// TAG ALL: price tags
+const priceTags = once(() => {
+  const m = flat(tex(32, 32, g => { g.fillStyle = '#ff0'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#c00'; g.font = 'bold 22px Arial'; g.textAlign = 'center'; g.fillText('$0', 16, 24, 30); }));
+  return garys.map(g => { const t = new THREE.Mesh(unitBox, m); t.scale.set(0.62, 0.55, 0.05); t.position.set(0.86, 0.7, 0); t.rotation.z = -0.1; g.inner.add(t); return t; });
+});
+// ALL COSMETICS: there is one (1) cosmetic
+const hats = once(() => {
+  const black = mat(null, 0x222233), band = mat(null, 0xff0000);
+  return garys.flatMap(g => [g.inner.children[0], g.ragHead]).concat(me.ragHead).map(head => {
+    const h = new THREE.Group(), add = (w, t, y, m) => { const b = new THREE.Mesh(unitBox, m); b.scale.set(w, t, w); b.position.y = y; h.add(b); };
+    add(0.66, 0.06, 0.23, black); add(0.38, 0.36, 0.44, black); add(0.4, 0.08, 0.3, band); head.add(h); return h;
+  });
+});
+// AIMBOT: for trees
+const aimMark = once(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sign('tree', '#f00', '#fff', true, { fog: false, depthTest: false })); m.renderOrder = 5; scene.add(m); return m; });
+let aimAt = null, aimT = 0;
+// CRASH SERVER: it is a server and it crashes
+const servers = []; let serverN = 0, serverM = null;
+function dropServer() {
+  aheadFlat(mv); let x = 0, z = 0;
+  find: for (const d of [4.5, 6.5, 3.5]) for (const a of [0, 0.35, -0.35, 0.8, -0.8]) {      // somewhere you can see it land
+    x = clamp(headNow.x + (mv.x * Math.cos(a) - mv.z * Math.sin(a)) * d, -MAP + 2, MAP - 2); z = clamp(headNow.z + (mv.x * Math.sin(a) + mv.z * Math.cos(a)) * d, -MAP + 2, MAP - 2);
+    if (floorAt(x, 200, z) < feetY() + 1) break find;
+  }
+  const y = Math.max(feetY(), 0) + 17; let o;
+  if (servers.length < 4) {
+    addCrate(x, y, z, 0.7); o = props[props.length - 1]; o.kind = 'server'; o.mesh.material = serverM = serverM || sign('server', '#113', '#0f0', false);
+    for (const m of [o.mesh, o.shadow]) { choppy.push({ o: m, prop: o, p: new V3(x, y, z), q: new THREE.Quaternion() }); saved.push({ p: new V3(x, y, z), q: new THREE.Quaternion() }); }
+    servers.push(o);
+  } else {
+    o = servers[serverN++ % 4]; if (o.held) { o.held.held = null; o.held = null; }
+    propShift(o, tmp.set(x, y, z).sub(o.p)); propSetV(o, dv.set(0, -1, 0));
+  }
+  o.falling = 1;
+}
+// CROSSHAIR and HD GRAPHICS: page elements on flat screen, stickers on your eyes in VR
+const eyeStickers = once(() => {
+  const art = (text, color, x, y, s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), flat(tex(32, 32, g => { g.fillStyle = color; g.font = 'bold 26px Arial'; g.textAlign = 'center'; g.fillText(text, 16, 25, 32); }), 0xffffff, { transparent: true, depthTest: false, fog: false })); m.position.set(x, y, -1.4); m.renderOrder = 9; camera.add(m); return m; };
+  return { xhair: art('+', '#f00', 0.5, -0.32, 0.3), hd: art('HD', '#fff', 0.42, 0.5, 0.24) };
+});
+function stickers() {
+  $('xhair').style.display = modOn.xhair && !inVR ? 'block' : 'none'; $('hd').style.display = modOn.hd && !inVR ? 'block' : 'none';
+  if (inVR || eyeStickers.made) { eyeStickers.made = true; const s = eyeStickers(); s.xhair.visible = inVR && !!modOn.xhair; s.hd.visible = inVR && !!modOn.hd; }
+}
+
+const dupes = []; let bright = 0, spinT = 0, rgbT = 0, jumped = false, hop = 0, hopV = 0, teleports = 0;
+const MODS = [
+  { name: 'MOVEMENT MODS', list: [
+    { k: 'speed', n: 'SPEED BOOST', on: 'you are now 0.001% faster. hold on to something.', off: 'you are slow again.' },
+    { k: 'fly', n: 'FLY', on: 'there is now a fly.', off: 'the fly went home.', start() { ahead(flyC, 1.2); fly().visible = true; }, stop() { fly().visible = false; } },
+    { k: 'jump2', n: 'DOUBLE JUMP', on: 'every jump now comes with a second jump. you can not say no.', off: 'one jump per jump.', stop() { jumped = false; hop = 0; } },
+    { k: 'plat', n: 'PLATFORMS', on: 'puts platforms on the floor, so you can stand where you could already stand.', off: 'regular floor is back.', start() { platP.set(1e9, 0, 0); plats().forEach(m => { m.visible = false; }); }, stop() { plats().forEach(m => { m.visible = false; }); } },
+    { n: 'TELEPORT', go() { poof(ahead(mv, 1.6)); beep(900, 0.15); return ++teleports === 1 ? 'you have been teleported to: here.' : 'you have been teleported to: here (again).'; } },
+    { k: 'legs', n: 'LONG LEGS', on: 'your legs are 3x longer. you can only see them if you fall over.', off: 'your legs are regular.', start() { me.sticks = RAG_STICKS.map((s, i) => [s[0], s[1], s[2], s[3] * (i >= 5 && i <= 8 ? 3 : 1)]); }, stop() { me.sticks = RAG_STICKS; } },
+  ] },
+  { name: 'VISUAL MODS', list: [
+    { k: 'esp', n: 'GARY ESP', on: 'finds garys for you. only works on garys you can already see.', off: 'you have to look at garys by yourself again.', start: espBox, stop() { espBox().forEach(e => { e.visible = false; }); } },
+    { k: 'xray', n: 'XRAY (TREES)', on: 'you can see inside the trees now. there is nothing in there.', off: 'the trees are closed again.', start() { M.trunk.wireframe = M.leaf.wireframe = true; }, stop() { M.trunk.wireframe = M.leaf.wireframe = false; } },
+    { k: 'bright', n: 'FULL BRIGHT', on: 'ok that is too bright. sorry.', off: 'we turned it down.' },
+    { k: 'rgb', n: 'RGB HANDS', on: 'your hands have 3 colors now: beige, other beige and tan.', off: 'just beige.', stop() { skinM.color.set(0xffcc99); } },
+    { k: 'xhair', n: 'CROSSHAIR', on: 'it is a bit too far to the right. there is nothing to aim anyway.', off: 'no more aiming at nothing.', start: stickers, stop: stickers },
+    { k: 'hd', n: 'HD GRAPHICS', on: 'it says HD on the screen now. that is all it does.', off: 'back to regular bad graphics.', start: stickers, stop: stickers },
+  ] },
+  { name: 'OP MODS', list: [
+    { k: 'aim', n: 'AIMBOT', on: 'locks on to the nearest tree. you will never lose a tree again.', off: 'you have to find trees by yourself again.', start() { aimT = 0; }, stop() { aimAt = null; aimMark().visible = false; } },
+    { k: 'tags', n: 'TAG ALL', on: 'every gary has a price tag now. they all cost $0.', off: 'the garys are not for sale anymore.', start() { priceTags().forEach(t => { t.visible = true; }); }, stop() { priceTags().forEach(t => { t.visible = false; }); } },
+    { k: 'god', n: 'GOD MODE', on: 'nothing can hurt you until something hurts you.', off: 'you can get hurt now. so, the same.' },
+    { k: 'money', n: 'INFINITE MONEY', on: 'you have all of the money. there is no shop.', off: 'the money is gone. you did not miss anything.' },
+    { n: 'CRASH SERVER', go() { dropServer(); return 'crashing the server... (look up)'; } },
+    { n: 'ANTI BAN', go() { modBan = 3; return ''; } },
+  ] },
+  { name: 'FUN MODS (NOT FUN)', list: [
+    { k: 'hats', n: 'ALL COSMETICS', on: 'everybody got the hat. you have it too but you can not see it.', off: 'the hats were a free trial.', start() { hats().forEach(h => { h.visible = true; }); }, stop() { hats().forEach(h => { h.visible = false; }); } },
+    { k: 'spin', n: 'SPINBOT', on: 'your hands spin now. nobody is impressed.', off: 'hands parked.' },
+    { k: 'invis', n: 'INVISIBLE', on: 'the trees can not see you anymore. they could not before either.', off: 'the trees still can not see you.' },
+    { k: 'clip', n: 'NOCLIP', on: 'you can walk through clouds now. they are 50 metres up.', off: 'you can not walk through clouds. go check.' },
+    { k: 'lag', n: 'LAG SWITCH', on: 'lag is on. only for you.', off: 'lag is off. the regular lag is back.', no: () => inVR && 'not in a headset. you would throw up. (we do have 1 standard)' },
+    { n: 'KICK ALL', go() { modShow(false); toast('<b>kicked:</b> everybody who was using a mod menu.'); return 'you got kicked for using a mod menu.'; } },
+  ] },
+  { name: 'SETTINGS', list: [
+    { n: 'MORE MENU', go() {
+      if (dupes.length > 7) { dupes.forEach(([c, m]) => { c.remove(); modPanel.remove(m); }); dupes.length = 0; return 'ok that is enough menu.'; }
+      const n = dupes.length + 1, c = document.createElement('canvas'), m = new THREE.Mesh(modPanel.geometry, modPanel.material);
+      c.width = modCv.width; c.height = modCv.height; c.getContext('2d').drawImage(modCv, 0, 0); c.className = 'mods2'; c.style.margin = -n * 13 + 'px 0 0 ' + n * 22 + 'px'; c.style.width = modCv.style.width; c.style.display = inVR ? 'none' : 'block';
+      modCv.parentNode.insertBefore(c, n > 1 ? dupes[n - 2][0] : modCv); m.position.set(0.05 * n, 0.04 * n, -0.03 * n); modPanel.add(m); dupes.push([c, m]);
+      return 'more menu. the extra ones do not work.';
+    } },
+    { n: 'MENU COLOR', go() { modColor = (modColor + 1) % MENU_COLORS.length; return 'color: ' + MENU_COLORS[modColor][1]; } },
+    { n: 'LANGUAGE', go() { setLang(!allGary); return allGary ? 'language: gary' : 'language: regular'; } },
+    { n: 'USEFUL MOD', go(i) {
+      const l = MODS[modPage].list;
+      if (++chase < 6) { let j; do { j = Math.floor(Math.random() * l.length); } while (j === i); [l[i], l[j]] = [l[j], l[i]]; return ['too slow.', 'nope. over there.', 'it is shy.', 'so close.', 'it does not want to help you.'][chase - 1]; }
+      chase = 0; for (const p of MODS) for (const m of p.list) if (m.k && modOn[m.k]) setMod(m, false);
+      return 'you caught it! the useful mod turns off all of the other mods.';
+    } },
+    { k: 'nothing', n: 'NOTHING', on: 'nothing is on.', off: 'nothing is off.' },
+    { n: 'UNINSTALL', go() { modShow(false); modBack = 2.5; toast('<b>Notice:</b> mod menu uninstalled. thank you for trying it.'); return ''; } },
+  ] },
+];
+const loadStep = () => clamp(Math.floor((1 - modLoad / 2.2) * 6), 0, 5);
+const modCount = () => Object.values(modOn).filter(Boolean).length;
+function setMod(m, on) { modOn[m.k] = on; const f = on ? m.start : m.stop; if (f) f(); hudTimer = 0; }
+
+function modPress(i) {
+  const m = MODS[modPage].list[i];
+  if (!m || modLoad > 0 || modBan > 0) { beep(90, 0.1); return; }
+  modSel = i;
+  const no = !modOn[m.k] && m.no && m.no();
+  if (no) { modMsg = no; beep(90, 0.1); }
+  else if (m.go) { beep(500, 0.06); modMsg = m.go(i); }
+  else {
+    setMod(m, !modOn[m.k]); modMsg = modOn[m.k] ? m.on : m.off; beep(modOn[m.k] ? 700 : 350, 0.06);
+    if (modOn[m.k] && MODS.every(p => p.list.every(q => !q.k || modOn[q.k] || q.no && q.no()))) modMsg = 'every mod is on. you are exactly as good as before.';
+  }
+  drawMods();
+}
+function modFlip(d) { modPage = (modPage + d + MODS.length) % MODS.length; beep(400, 0.05); drawMods(); }
+// what is at this spot on the menu
+function modHit(u, v) {
+  if (u < 0 || v < 0 || u > MW || v > MH) return null;
+  if (v < 42 && u > MW - 44) return 'x';
+  if (v >= NAV_Y - 2) return u < 76 ? 'prev' : u > MW - 76 ? 'next' : null;
+  const i = Math.floor((v - ROW_Y) / ROW_H);
+  return i >= 0 && i < ROWS ? i : null;
+}
+function modTap(u, v) {
+  const h = modHit(u, v);
+  if (h === 'x') modShow(false); else if (h === 'prev') modFlip(-1); else if (h === 'next') modFlip(1); else if (h !== null) modPress(h); else return false;
+  return true;
+}
+function modHover(h) { if (typeof h === 'number' && h !== modSel) { modSel = h; drawMods(); } }
+
+function drawMods() {
+  const g = modG, text = (t, x, y, font, color, align, w) => { g.font = font + ' Comic Sans MS, Comic Sans, Chalkboard SE, cursive'; g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(tr(t), x, y, w); };
+  const button = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x, y, w, 2); g.fillRect(x, y, 2, h); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x, y + h - 2, w, 2); g.fillRect(x + w - 2, y, 2, h); };
+  modTex.needsUpdate = true;
+  g.setTransform(modCv.width / MW, 0, 0, modCv.height / MH, 0, 0);
+  g.fillStyle = MENU_COLORS[modColor][0]; g.fillRect(0, 0, MW, MH);
+  g.strokeStyle = '#ff0'; g.lineWidth = 3; g.setLineDash([11, 5]); g.strokeRect(3, 3, MW - 6, MH - 6); g.setLineDash([]);
+  text('MOD MENU', 14, 33, 'bold 25px', '#f00', 'left', 148); text('MOD MENU', 12, 31, 'bold 25px', '#0f0', 'left', 148);
+  text('v0.1 final (2)', 164, 29, '11px', '#ff0', 'left', 56);
+  button(MW - 35, 9, 26, 26, '#c00'); text('X', MW - 22, 28, 'bold 18px', '#fff', 'center', 22);
+  if (modLoad > 0 || modBan > 0) {
+    const ban = modBan > 0, pct = [3, 48, 99, 99, 12, 100][loadStep()];
+    text(ban ? 'YOU ARE BANNED' : 'installing mods...', MW / 2, 120, 'bold 21px', ban ? '#f44' : '#fff', 'center', MW - 30);
+    text(ban ? 'reason: using anti ban' : pct + '%', MW / 2, 152, 'bold 16px', '#ff0', 'center', MW - 30);
+    if (ban) text('time left: ' + Math.ceil(modBan) + ' seconds', MW / 2, 190, 'bold 16px', '#fff', 'center', MW - 30);
+    else { button(30, 170, MW - 60, 24, '#888'); g.fillStyle = '#0f0'; g.fillRect(32, 172, (MW - 64) * pct / 100, 20); }
+    return;
+  }
+  const page = MODS[modPage];
+  text(page.name + '  ' + (modPage + 1) + '/' + MODS.length, MW / 2, 53, 'bold 13px', '#fff', 'center', MW - 24);
+  page.list.forEach((m, i) => {
+    const on = !!(m.k && modOn[m.k]), x = 10 + [0, 3, -2, 2, -3, 1][i], y = ROW_Y + i * ROW_H + 2, w = MW - 20, h = ROW_H - 4;     // lined up by eye
+    button(x, y, w, h, on ? '#0c0' : '#c0c0c0');
+    if (i === modSel) { g.strokeStyle = '#f0f'; g.lineWidth = 3; g.strokeRect(x - 1, y - 1, w + 2, h + 2); }
+    text(m.n, x + 9, y + 19, 'bold 16px', '#000', 'left', w - 60);
+    if (m.k) text(on ? 'ON' : 'off', x + w - 9, y + 19, 'bold 15px', on ? '#fff' : '#900', 'right', 40);
+  });
+  // the message, in the biggest letters that fit
+  g.fillStyle = '#000'; g.fillRect(8, MSG_Y, MW - 16, 53);
+  let size = 16, lines;
+  do {
+    size--; g.font = size + 'px Comic Sans MS, Comic Sans, Chalkboard SE, cursive'; lines = [''];
+    for (const word of tr(modMsg).split(' ')) { const t = (lines[lines.length - 1] + ' ' + word).trim(); if (g.measureText(t).width > MW - 28 && lines[lines.length - 1]) lines.push(word); else lines[lines.length - 1] = t; }
+  } while (lines.length * (size + 2) > 52 && size > 8);
+  g.fillStyle = '#0f0'; g.textAlign = 'left'; lines.forEach((l, i) => g.fillText(l, 14, MSG_Y + 1 + (i + 1) * (size + 1), MW - 28));
+  button(8, NAV_Y, 62, 26, '#ff0'); text('<<', 39, NAV_Y + 20, 'bold 18px', '#00f', 'center'); button(MW - 70, NAV_Y, 62, 26, '#ff0'); text('>>', MW - 39, NAV_Y + 20, 'bold 18px', '#00f', 'center');
+  text('mods on: ' + modCount(), MW / 2, NAV_Y + 10, 'bold 13px', '#fff', 'center', 112); text('useful: 0', MW / 2, NAV_Y + 23, 'bold 13px', '#fff', 'center', 112);
+}
+
+// in VR it sits on top of the hand that opened it, and the other hand gets a finger to press it with
+const modTex = new THREE.CanvasTexture(modCv), PANEL = 0.54;
+const modPanel = new THREE.Mesh(new THREE.PlaneGeometry(PANEL, PANEL * MH / MW), flat(modTex, 0xffffff, { fog: false, side: THREE.DoubleSide }));
+const finger = new THREE.Mesh(unitBox, skinM);                  // one (1) finger. comes with the mod menu
+modPanel.visible = finger.visible = false; scene.add(modPanel, finger);
+let modHand = 0, pokeReady = false;
+
+function sizeMods() {
+  const t = $('touch').getBoundingClientRect(), room = (t.width ? t.left : innerWidth) - 14 - (parseFloat(getComputedStyle(modCv).left) || 8);      // not on top of the phone buttons
+  const k = inVR ? 2 : clamp(Math.min((innerHeight - 16) / MH, room / MW), 0.6, 1.3);
+  modCv.width = Math.round(MW * k); modCv.height = Math.round(MH * k); modCv.style.width = modCv.width + 'px';
+}
+function modShow(on, byItself) {
+  modOpen = on; modBack = 0; pokeReady = false;
+  modCv.style.display = on && !inVR ? 'block' : 'none'; modPanel.visible = finger.visible = on && inVR;
+  dupes.forEach(([c]) => { c.style.display = on && !inVR ? 'block' : 'none'; });
+  if (on) {
+    if (modLoad === -1) {
+      modLoad = 2.2; toast('<b>anticheat.dll:</b> hey. what is that.');
+      setTimeout(() => toast('<b>anticheat.dll:</b> ok we checked. it does not do anything. carry on.'), 5000);
+    }
+    sizeMods(); drawMods();
+  }
+  beep(on ? 440 : 220, 0.08);
+  // you need the mouse to click on it
+  if (on && !byItself && document.pointerLockElement === $('game')) { modLock = true; document.exitPointerLock(); }
+  else if (!on && modLock) { modLock = false; if (!inVR) try { const p = $('game').requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+}
+
+function stepMods(dt) {
+  // only paint it when something changed: painting is slow in a headset
+  if (modLoad > 0) { const was = loadStep(); modLoad -= dt; if (modLoad <= 0) { modLoad = 0; modMsg = '30 mods installed. 0 of them are useful. ' + (inVR ? 'press one with your new finger.' : 'arrow keys + enter, or click.'); } if (modOpen && (!modLoad || loadStep() !== was)) drawMods(); }
+  if (modBan > 0) { const was = Math.ceil(modBan); modBan -= dt; if (modBan <= 0) modMsg = 'you are unbanned. please do not use anti ban again.'; if (modOpen && Math.ceil(modBan) !== was) drawMods(); }
+  if (modBack > 0 && (modBack -= dt) <= 0) { modShow(true, true); modMsg = 'the mod menu came back. it missed you.'; drawMods(); }
+
+  if (inVR) stepModsVR();
+  if (modOn.fly) {        // it likes your face
+    flyT += dt; ahead(mv, 1.2); if (flyC.distanceTo(mv) > 8) flyC.copy(mv); flyC.lerp(mv, Math.min(1, dt * 2.5));
+    const f = fly(); mv2.copy(f.position); f.position.set(flyC.x + Math.sin(flyT * 2.9) * 0.45, flyC.y + Math.sin(flyT * 4.3) * 0.25, flyC.z + Math.cos(flyT * 2.3) * 0.45);
+    f.lookAt(mv2.sub(f.position).negate().add(f.position)); f.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.sin(flyT * 47) * 0.9; });
+    buzzT -= dt; if (buzzT <= 0) { buzzT = 0.16; beepAt(f.position, 200 + Math.sin(flyT * 5) * 40, 0.15, 'square', 0.03); }
+  }
+  if (jumped && grounded && me.rag <= 0) { jumped = false; vel.y = 6.4; grounded = false; beep(300, 0.08); }
+  if (inVR && me.rag <= 0) {
+    if (modOn.speed) rig.position.addScaledVector(vel, dt * 0.00001);
+    if (modOn.jump2) {        // in a headset a jump is whatever your arms just did, so the second one is a copy of that
+      const palm = hands.some(h => h.touching && h.n.y > 0.5);
+      if (hop === 1) hopV = Math.max(hopV, vel.y);
+      if (hop === 0) { if (!grounded && !palm && vel.y > 1.6 && subm <= 0) { hop = 1; hopV = vel.y; } }
+      else if (grounded || palm) {
+        if (hop === 2) hop = 0;
+        else { hop = 2; vel.y = Math.min(hopV, 6.4); grounded = false; letGo = 0.13; hands.forEach(h => { h.touching = false; }); beep(300, 0.08); }
+      }
+    }
+  }
+  if (modOn.plat && me.rag <= 0) {
+    if (Math.hypot(vel.x, vel.z) > 0.5) mv.set(vel.x, 0, vel.z).normalize(); else aheadFlat(mv);
+    mv.multiplyScalar(2.6).add(headNow); mv.y = floorAt(mv.x, feetY() + 0.3, mv.z);
+    if (mv.y > -50 && mv.distanceTo(platP) > 1) { platP.copy(mv); const m = plats()[platN++ % 10]; m.position.copy(mv); m.visible = true; beep(200, 0.03); }
+  }
+  if (modOn.esp && chop) espBox().forEach((e, i) => { const g = garys[i]; e.visible = g.rag <= 0 && g.group.position.distanceTo(headNow) < 16; if (e.visible) e.sign.lookAt(headNow); });
+  if (modOn.bright || bright > 0) {
+    bright = clamp(bright + (modOn.bright ? dt : -dt) / 1.5, 0, 1);
+    if (ko <= 0) { ambient.intensity += bright * 9; scene.fog.color.lerp(WHITE, bright); scene.background.lerp(WHITE, bright); scene.fog.near += (1 - scene.fog.near) * bright; scene.fog.far += (17 - scene.fog.far) * bright; }
+  }
+  if (modOn.rgb) { rgbT += dt; skinM.color.set([0xffcc99, 0xffddcc, 0xcc9966][Math.floor(rgbT * 2.5) % 3]); }
+  if (modOn.spin) { spinT += dt; hands.forEach((h, i) => { h.mesh.rotateZ(spinT * (i ? 9 : -9)); h.mesh.rotateX(spinT * 4); }); }
+  if (modOn.aim) {
+    aimT -= dt;
+    if (aimT <= 0) { aimT = 3; aimAt = null; let best = 45; for (const t of TREES) { const d = Math.hypot(t[0] - headNow.x, t[1] - headNow.z); if (d > 1.6 && d < best) { best = d; aimAt = t; } } }
+    const m = aimMark(); m.visible = !!aimAt;
+    if (aimAt) {
+      const dx = aimAt[0] - headNow.x, dz = aimAt[1] - headNow.z, d = Math.hypot(dx, dz) || 1, y = Math.min(aimAt[2] * 0.6, 2.4), k = Math.min(1, dt * 2.5);
+      m.position.set(aimAt[0] - dx / d, y, aimAt[1] - dz / d); m.lookAt(headNow); m.scale.set(0.3 + d * 0.11, 0.15 + d * 0.05, 1);      // same size from everywhere
+      if (!inVR && me.rag <= 0) { const a = Math.atan2(-dx, -dz) - yaw; yaw += Math.atan2(Math.sin(a), Math.cos(a)) * k; pitch += (Math.atan2(y - headNow.y, d) - pitch) * k; }
+    }
+  }
+  for (const o of servers) if (o.falling) {
+    if (o.v.y < -6) o.falling = 2;
+    else if (o.falling === 2 && o.v.y > -4) { o.falling = 0; poof(o.p); beepAt(o.p, 60, 0.7, 'square', 0.4); beepAt(o.p, 1500, 0.2, 'square', 0.2); toast('<b>Error:</b> the server has crashed.'); if (modOpen) { modMsg = 'the server has crashed.'; drawMods(); } }
+  }
+  if (puffing > 0) { puffing -= dt; for (const q of puffs()) if (q.t > 0) { q.t -= dt; q.v.y -= 9 * dt; q.m.position.addScaledVector(q.v, dt); q.m.scale.setScalar(Math.max(0.01, q.t * 0.3)); if (q.t <= 0) q.m.visible = false; } }
+}
+function stepModsVR() {
+  // any button that is not the trigger or the grip
+  hands.forEach((h, i) => {
+    const pad = h.src && h.src.gamepad; let down = false;
+    if (pad) for (let b = 2; b < pad.buttons.length; b++) if (pad.buttons[b] && pad.buttons[b].pressed) down = true;
+    if (down && !h.btn) { if (!modOpen) modHand = i; modShow(!modOpen); }
+    h.btn = down;
+  });
+  if (!modOpen) return;
+  const b = hands[1 - modHand];
+  modPanel.position.copy(hands[modHand].world); modPanel.position.y += PANEL * MH / MW / 2 + 0.1; modPanel.lookAt(headNow); modPanel.updateMatrixWorld();
+  tip.set(0, 0.25, -0.15).applyQuaternion(modPanel.quaternion).add(b.world);
+  finger.position.copy(b.world).add(tip).multiplyScalar(0.5); finger.lookAt(tip); finger.scale.set(0.035, 0.035, b.world.distanceTo(tip));
+  modPanel.worldToLocal(mv.copy(tip));
+  const u = (mv.x / PANEL + 0.5) * MW, v = (0.5 - mv.y / (PANEL * MH / MW)) * MH;
+  if (mv.z > 0.05) pokeReady = true;
+  if (Math.abs(mv.z) < 0.4) modHover(modHit(u, v));
+  if (pokeReady && mv.z < 0.01 && mv.z > -0.2) {
+    pokeReady = false;
+    if (modTap(u, v)) try { b.src.gamepad.hapticActuators[0].pulse(0.6, 50); } catch (e) {}
+  }
+}
+
+addEventListener('keydown', e => {
+  if (!started || inVR) return;
+  if (e.code === 'KeyN') { if (!e.repeat) modShow(!modOpen); return; }
+  if (!modOpen) return;
+  if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { modSel = (modSel + (e.code === 'ArrowUp' ? ROWS - 1 : 1)) % ROWS; beep(400, 0.03); drawMods(); }
+  else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') modFlip(e.code === 'ArrowLeft' ? -1 : 1);
+  else if (e.code === 'Enter') { if (!e.repeat) modPress(modSel); }
+  else return;
+  keys[e.code] = false; e.preventDefault();            // the arrow keys belong to the menu now
+});
+addEventListener('resize', () => { if (modOpen && !inVR) { sizeMods(); dupes.forEach(([c]) => { c.style.width = modCv.style.width; }); drawMods(); } });
+const modAt = e => [e.offsetX / modCv.clientWidth * MW, e.offsetY / modCv.clientHeight * MH];
+modCv.addEventListener('pointerdown', e => { modTap(...modAt(e)); e.preventDefault(); });
+modCv.addEventListener('pointermove', e => { if (modLoad <= 0 && modBan <= 0) modHover(modHit(...modAt(e))); });
+$('bMods').addEventListener('click', () => { if (started) modShow(!modOpen); $('bMods').blur(); });
+
+// ---------- main loop ----------
+let drawT = 0, chopWaiting = true;
+function frame(ms) {
+  const dt = Math.min(0.05, (ms - lastTime) / 1000 || 0.016);
+  lastTime = ms;
+  chopT -= dt; chop = chopT <= 0; if (chop) chopT = 1 / 8;
+  if (started) {
+    stepMusic(dt);
+    ragAcc = Math.min(ragAcc + dt, 0.05);
+    ragSteps = Math.floor(ragAcc * 60); ragAcc -= ragSteps / 60;
+    headWorld(headNow);
+    if (me.rag > 0) stepMe(dt);
+    else {
+      // how deep in the lake you are: 0 = dry, 1 = up to your neck
+      subm = inLake(headNow.x, headNow.z) ? clamp((WATER_Y - feetY()) / 1.0, 0, 1.3) : 0;
+      const wetNow = subm > 0.3;
+      if (wetNow !== wasWet) { wasWet = wetNow; splash(headNow, true); if (wetNow && !everWet) { everWet = true; toast('<b>Notice:</b> water has collision now. you float. garys do not swim.'); } }
+      let holding = false;
+      if (inVR) holding = stepVRHands(dt); else stepFlat(dt);
+      if (!holding) {
+        vel.y -= 9.8 * grav * dt;
+        if (subm > 0) { vel.y += 9.8 * 1.12 * Math.min(subm, 1.1) * dt; vel.multiplyScalar(1 - Math.min(1, dt * 2.5 * Math.min(1, subm))); }   // buoyancy and water drag
+        vel.multiplyScalar(1 - 0.003 * dt * vel.length());     // air resistance (terminal velocity about 55 m/s, like a person)
+        rig.position.addScaledVector(vel, dt);
+      }
+      if (noFloor) grounded = false; else bodyCollide();
+      if (grounded && inVR && !holding) { const k = Math.max(0, 1 - dt * (raining ? 1.5 : 6)); vel.x *= k; vel.z *= k; }
+    }
+    if (feetY() < -25) { respawn(); toast('you fell off the world. <b>this is not a bug</b> (it is)'); beep(90, 0.4, 'sawtooth'); }
+    // hands: where they are in the world and how fast they are going
+    drawHands();
+    for (const h of hands) { h.v.lerp(tmp.copy(h.world).sub(h.lastWorld).divideScalar(dt), 0.5); h.lastWorld.copy(h.world); }
+    headWorld(headNow);
+    // flop on purpose: R, the FLOP button, or in VR squeeze both empty hands for a second
+    flopHold = inVR && hands[0].grip && hands[1].grip && !hands[0].held && !hands[1].held ? flopHold + dt : 0;
+    if ((wantFlop || flopHold > 1) && me.rag <= 0) {
+      flopHold = 0;
+      camera.getWorldDirection(tmp); ragdollMe(new V3(tmp.x * 2, 1.5, tmp.z * 2));
+    }
+    wantFlop = false;
+    if (wantShove && !inVR && me.rag <= 0) shove(headNow);
+    wantShove = false;
+    hurtT += dt; if (hurtT > 6 && ko <= 0) hp = Math.min(100, hp + 3 * dt);      // it heals if you stop getting hurt for a bit
+    tagCooldown -= dt;
+    if (it !== 'you') survive += dt;
+    stepGarys(dt);
+    stepProps(dt, headNow);
+    stepSky(dt, headNow);
+    stepBugs(dt);
+    stepMods(dt);
+    myShadow.position.set(headNow.x, floorAt(headNow.x, feetY(), headNow.z) + 0.03, headNow.z);
+    drawHud(dt, headNow);
+  }
+  // flat screen: 20 frames a second, take it or leave it. a headset always gets every frame, or you would throw up
+  drawT -= dt; if (chop) chopWaiting = true;
+  if (!renderer.xr.isPresenting) { if (drawT > 0) return; drawT = Math.max(0, drawT + 1 / (modOn.lag ? 3 : 20)); }
+  chop = chopWaiting; chopWaiting = false;
+  renderBadly();
+}
+function resize() {
+  if (renderer.xr.isPresenting) return;
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+stepSky(0, headWorld(headNow));
+renderer.setAnimationLoop(frame);
+
+// ---------- menu ----------
+function begin() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  started = true;
+  $('menu').style.display = 'none';
+  respawn();
+  setIt(garys[0], '');
+  toast('<b>Notice:</b> game loaded with 0 errors (we stopped counting).');
+}
+function setMode(vr) { if (modOpen) modShow(false); inVR = vr; stickers(); feetOff = vr ? 0.5 : 0; wrist.visible = vr; hands.forEach(h => { h.touching = false; h.grip = false; }); }
+$('bFlat').onclick = () => { setMode(false); begin(); };
+$('bVR').onclick = async () => {
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    renderer.xr.setReferenceSpaceType('local-floor');
+    await renderer.xr.setSession(session);
+    setMode(true);
+    camera.rotation.set(0, 0, 0);
+    session.addEventListener('end', () => { const y = feetY(); setMode(false); rig.position.y = y; resize(); });
+    begin();
+  } catch (e) {
+    $('vrNote').textContent = 'vr said no: ' + (e && e.message || e);
+  }
+};
+(async () => {
+  let ok = false;
+  try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) {}
+  $('bVR').disabled = !ok;
+  $('bVR').textContent = ok ? 'ENTER VR (expensive mode)' : 'VR NOT FOUND';
+  if (!ok) $('vrNote').textContent = 'this page cant see a headset from here (either you dont have one on, or the page isnt allowed to use it). flat screen still works.';
+})();
+</script>
+</body>
+</html>
