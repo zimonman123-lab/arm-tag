@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ARM TAG (real) (free) (no virus)</title>
-<meta name="claude:search" content="ARM TAG is a deliberately terrible, zero-budget arm-swinging tag game full of bugs made on purpose. Play tag against box people named Gary in a big silly world, collect all 22 bugs, and open a mod menu with 30 mods that all work and never help, like a fly, an aimbot for trees and a server that crashes from the sky. Huge pixels, Comic Sans, bad beeping music. Works in a VR headset through WebXR, or with keyboard, mouse or touch. A gorilla-style locomotion fan game, joke game and physics sandbox.">
+<meta name="claude:search" content="ARM TAG is a deliberately terrible, zero-budget arm-swinging tag game that ragebaits you. Box people named Gary trash-talk you, a trophy runs away, the very easy tower cheats, popups have no right answer and a rage meter sees when you get mad. Also 22 bugs made on purpose and a mod menu with 30 useless mods. Huge pixels, Comic Sans, bad beeping music. For VR headsets through WebXR, or keyboard, mouse or touch. A gorilla-style locomotion fan game, joke game, troll game and physics sandbox.">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
@@ -38,6 +38,15 @@
   #hd { position: fixed; right: 10px; top: 112px; font: italic bold 40px/1 Arial, sans-serif; color: #fff; background: #00f; border: 4px outset #ff0; padding: 2px 8px; transform: rotate(-6deg); pointer-events: none; display: none; }
   @media (max-height: 520px) { #hd { right: 214px; } }
   @media (max-width: 340px) { #hd { top: 88px; } }
+  #say { position: fixed; left: 0; right: 0; top: 25%; display: none; text-align: center; pointer-events: none; color: #fff; text-shadow: 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000, 0 6px 0 #000; animation: slam .2s steps(4); }
+  #say b { display: block; font: 900 min(11vw, 17vh, 88px)/1 Impact, "Arial Black", Arial, sans-serif; padding: 0 8px; } #say small { display: block; font-size: min(5vw, 26px); font-weight: bold; color: #ff0; padding: 4px 12px; }
+  @keyframes slam { from { transform: scale(2) rotate(-5deg); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #say { animation: none; } }
+  .bub { position: fixed; display: none; transform: translate(-50%, -100%); background: #fff; color: #000; border: 3px solid #000; padding: 1px 8px 3px; font-size: 16px; line-height: 1.15; width: max-content; max-width: 170px; text-align: center; pointer-events: none; }
+  .bub::after { content: ''; position: absolute; left: 42%; top: 100%; border: 9px solid transparent; border-top-color: #000; border-bottom: 0; }
+  #pop { position: fixed; top: 44%; transform: translateY(-50%); display: none; image-rendering: pixelated; cursor: pointer; box-shadow: 6px 6px 0 #000; }
+  #sub { position: fixed; left: 50%; top: 62%; transform: translateX(-50%); display: none; background: #000; color: #fff; padding: 2px 10px; font-size: 16px; width: max-content; max-width: min(60vw, 420px); text-align: center; pointer-events: none; }
+  @media (orientation: portrait) { #sub { left: 8px; transform: none; } }
 </style>
 </head>
 <body>
@@ -52,15 +61,18 @@
 <div id="xhair">+</div>
 <div id="hd">HD</div>
 <canvas id="mods" width="260" height="330" role="img" aria-label="mod menu (not useful)"></canvas>
+<div id="sub"></div>
+<div id="say" role="status"><b></b><small></small></div>
+<canvas id="pop" width="300" height="190" role="img" aria-label="a popup (press 1 or 2, it does not matter)"></canvas>
 <div id="menu">
   <h1>ARM TAG</h1>
-  <p><small>(real) (free) (no virus) &mdash; total budget: $0.00 &mdash; NOW WITH BUGS&trade; AND A MOD MENU&trade;</small></p>
-  <p>its tag. you move with ur arms. everyone else is named gary. dont be IT. it is full of bugs. we know. <b>find all 22 of them.</b> there is also a mod menu. it has 30 mods and none of them help.</p>
+  <p><small>(real) (free) (no virus) &mdash; total budget: $0.00 &mdash; NOW WITH BUGS&trade;, A MOD MENU&trade; AND RAGEBAIT&trade;</small></p>
+  <p>its tag. you move with ur arms. everyone else is named gary. dont be IT. there are 22 bugs and a mod menu with 30 mods. none of them help. <b>NEW: the game makes you mad on purpose. try not to get mad.</b> (you will)</p>
   <button id="bVR" disabled>checking for vr...</button>
   <button id="bFlat">PLAY ON BORING FLAT SCREEN</button>
   <p id="vrNote"></p>
-  <p><b>VR:</b> ur arms are long now so they reach the floor. slap the floor and push to move. touch a gary to tag him, hit him hard to make him fall over. hold grip or trigger to grab balls and crates and throw them. squeeze both empty hands for a second to flop over on purpose. in the lake, paddle with ur hands to swim. press A, B, X or Y for the <b>mod menu</b>, then poke it with ur other hand.<br>
-     <b>flat screen:</b> WASD + mouse, SHIFT = sprint (you get tired), SPACE = jmup, or climb up a ledge if you face one. CLICK = shove, R = flop over, V = watch your ragdoll from behind, M = make the music stop, B = make a bug happen, <b>N = mod menu.</b> in the lake you swim. phone: drag to look, buttons in the corner.</p>
+  <p><b>VR:</b> ur arms are long now so they reach the floor. slap the floor and push to move. touch a gary to tag him, hit him hard to make him fall over. hold grip or trigger to grab balls and crates and throw them. squeeze both empty hands for a second to flop over on purpose. in the lake, paddle with ur hands to swim. press A, B, X or Y for the <b>mod menu</b>, then poke it with ur other hand. buttons and popups: just touch them.<br>
+     <b>flat screen:</b> WASD + mouse, SHIFT = sprint (you get tired), SPACE = jmup, or climb up a ledge if you face one. CLICK = shove (and press things), R = flop over, V = watch your ragdoll from behind, M = make the music stop, B = make a bug happen, <b>N = mod menu</b>, 1 and 2 = answer popups (wrong). in the lake you swim. phone: drag to look, buttons in the corner.</p>
   <p><small>graphics by: nobody &bull; music by: also nobody &bull; physics by: a guy who read half a wikipedia page &bull; QA by: you, right now</small></p>
 </div>
 
@@ -104,6 +116,13 @@ const EXCUSES = [
   '<b>Notice:</b> the mod menu has been rated 0 out of 5 by everybody.',
   '<b>Warning:</b> mods may contain traces of gary.',
   '<b>Notice:</b> graphics settings: [bad] [bad] [bad]',
+  '<b>Tip:</b> have you tried winning.',
+  '<b>Tip:</b> the best players do not get tagged. you should do that.',
+  '<b>Notice:</b> 14 out of 14 garys think you are bad.',
+  '<b>Notice:</b> your ping is fine. it was you.',
+  '<b>Achievement unlocked:</b> standing there. (100% of trees have this)',
+  '<b>Achievement unlocked:</b> walking. (bronze)',
+  '<b>Notice:</b> we showed your gameplay to a rock. it left.',
 ];
 
 // ---------- sound (one oscillator, shared by everyone) ----------
@@ -307,6 +326,19 @@ for (let i = 0; i < 16; i++) box(Math.sin(i) * 3, 0.8 + i * 1.0, 50 + i * 2.6, 2
 // the edge of the budget
 box(0, 0, -MAP - 1, MAP * 2 + 4, 5, 2, M.edge); box(0, 0, MAP + 1, MAP * 2 + 4, 5, 2, M.edge);
 box(-MAP - 1, 0, 0, 2, 5, MAP * 2 + 4, M.edge); box(MAP + 1, 0, 0, 2, 5, MAP * 2 + 4, M.edge);
+// ---------- bait. do not touch any of this (you will) ----------
+const BUTTON = [-3, -3.6], CUP = [4.6, -2.2], REPORT = [-6.3, 4.4], LOOT = [5.9, 1.2], TW = [7.2, -9], LEAD = [-8.1, -5.8];
+const PORTALS = [[10.6, 4, -1, 0], [-113.6, -18.5, 1, 0], [108.5, 107.4, -1, 0], [112, -37, -1, 0], [-20, 112, 0, -1]];     // x, z, and which way the front is
+const SECRET = [[-10.8, -7.6], [-23.3, -11], [-34.1, -11], [-44.9, -11], [-56.7, -11], [-66.5, -9.5], [-77.3, -11], [-88.1, -11], [-98.9, -13], [-109.7, -11]];
+const POWER = [[17, -10], [-15, -14], [5, 21], [-19, 10]];
+M.ez = mat(label('ez', '#f70', '#fff')); M.pole = mat(label('ez', '#fff', '#f70'));
+box(BUTTON[0], 0, BUTTON[1], 0.7, 0.8, 0.7, M.missing); box(CUP[0], 0, CUP[1], 0.6, 0.9, 0.6, M.rock); box(REPORT[0], 0, REPORT[1], 0.6, 0.8, 0.6, M.wall);
+for (const [x, z, nx] of PORTALS) {
+  for (const s of [-1, 1]) box(x + (nx ? 0 : s), 0, z + (nx ? s : 0), 0.25, 2.5, 0.25, M.missing);
+  box(x, 2.5, z, nx ? 0.25 : 2.25, 0.25, nx ? 2.25 : 0.25, M.missing);
+}
+for (const [x, z] of SECRET) box(x, 0, z, 0.14, 1.2, 0.14, M.trunk, false);
+box(LEAD[0] - 0.12, 0, LEAD[1] - 0.12, 0.2, 1.1, 0.2, M.trunk, false);
 finishWorld();
 
 // clouds (one batch, slides sideways forever)
@@ -540,6 +572,7 @@ function bodyCollide() {
   grounded = false;
   if (feet <= floor) {
     rig.position.y = floor - feetOff; if (vel.y < 0) vel.y = 0; grounded = true;
+    landed(fallSpeed);
     // fall damage: landing your own jump is always safe. about 7 metres starts to hurt, 9 metres knocks you over
     const safe = safeFall; safeFall = false;
     if (fallSpeed > 11.5 && !safe) {
@@ -731,6 +764,7 @@ function ragdollMe(impulse, time) {
     tmp3.y = 0; if (tmp3.lengthSq() < 0.001) tmp3.set(0, 0, -1);
     ragBack.copy(tmp3).normalize().negate(); ragYaw0 = yaw;
     ragQ0inv.setFromEuler(lookE.set(0, Math.atan2(-tmp3.x, -tmp3.z), 0)).invert();
+    onFlop();
   }
   for (const h of hands) { if (h.held) { h.held.held = null; h.held = null; } h.touching = false; }
   ragdoll(me, impulse.clone().add(vel), time);
@@ -832,14 +866,15 @@ function setIt(who, by) {
   it = who; tagCooldown = 3;
   garys.forEach(g => { const on = g === it; g.headM.color.set(on ? 0xff2222 : 0xffffff); g.bodyM.color.copy(on ? RED : g.base); });
   if (who === 'you') {
-    best = Math.max(best, survive);
+    const broke = survive > best; best = Math.max(best, survive);
     try { localStorage.setItem('armtag_best', String(Math.floor(best))); } catch (e) {}
     survive = 0;
     beep(110, 0.5, 'sawtooth');
     toast('<b>' + by + '</b> tagged you. embarrassing.');
+    onTagged(by, broke);
   } else {
     beepAt(who.group.position, 880, 0.15); setTimeout(() => beepAt(who.group.position, 1320, 0.2), 120);
-    if (by === 'you') { tagsMade++; toast('you tagged <b>' + who.name + '</b>. he will remember this.'); }
+    if (by === 'you') { tagsMade++; toast('you tagged <b>' + who.name + '</b>. he will remember this.'); onTag(who); }
   }
 }
 
@@ -868,6 +903,7 @@ function stepGarys(dt) {
       if (ragSettled(g, dt)) { if (stuckInLake) g.rag = 5; else standUp(g); }
       continue;
     }
+    if (g.act && (it !== g || g.act.it)) { actOut(g, dt); slapped(g); continue; }
     let target = null, flee = false, speed = 2;
     const fresh = !g.tired;
     if (it === g) {
@@ -888,6 +924,7 @@ function stepGarys(dt) {
       if (d > 14) target = null;                           // too far to care
       else speed = d < 8 ? (fresh ? 4.8 : 2.6) : 2.2;      // jog away, sprint when it gets close
     }
+    if (boostT > 0) speed *= it === g ? 1.7 : it === 'you' ? 1.4 : 1;       // he found your power up
     // garys get tired too
     if (speed > 4) g.stam -= dt / 8; else g.stam += dt / (speed > 2.4 ? 14 : 6);
     g.stam = clamp(g.stam, 0, 1);
@@ -930,15 +967,7 @@ function stepGarys(dt) {
     }
     p.y = Math.abs(Math.sin(g.wobble * (4 + sp * 2))) * 0.03 * Math.min(3, sp);   // this is the walk cycle
     g.shadow.position.set(p.x, 0.03, p.z);
-
-    // getting slapped by a fast VR hand
-    if (inVR && me.rag <= 0) for (const h of hands) {
-      if (h.v.length() > 2.2 && h.world.distanceTo(tmp.set(p.x, 0.9, p.z)) < 0.7) {
-        if (it === 'you' && tagCooldown <= 0) setIt(g, 'you');
-        ragdoll(g, tmp.copy(h.v).multiplyScalar(0.8).setY(Math.max(h.v.y * 0.8, 1.5)));
-        break;
-      }
-    }
+    slapped(g);
   }
   if (tagCooldown > 0) return;
   // tagging
@@ -958,6 +987,17 @@ function stepGarys(dt) {
       const from = it; setIt(o, it.name);
       if (from.vel.length() > 4) ragdoll(o, tmp.copy(from.vel).multiplyScalar(0.7).setY(1.5));     // a running tackle knocks him down
       return;
+    }
+  }
+}
+// getting slapped by a fast VR hand
+function slapped(g) {
+  const p = g.group.position;
+  if (inVR && me.rag <= 0) for (const h of hands) {
+    if (h.v.length() > 2.2 && h.world.distanceTo(tmp.set(p.x, p.y + 0.9, p.z)) < 0.7) {
+      if (it === 'you' && tagCooldown <= 0) setIt(g, 'you');
+      ragdoll(g, tmp.copy(h.v).multiplyScalar(0.8).setY(Math.max(h.v.y * 0.8, 1.5)));
+      break;
     }
   }
 }
@@ -1232,22 +1272,22 @@ function drawHud(dt, head) {
   const ip = youIt ? null : (it.rag > 0 ? it.p[2] : it.group.position);
   const far = youIt ? '' : ' (' + Math.round(Math.hypot(ip.x - head.x, ip.z - head.z)) + 'm away)';
   const line = itUndefined ? 'undefined is it. RUN??' : youIt ? 'YOU ARE IT!!! go tag a gary' : it.name.toUpperCase() + ' is it. RUN';
-  const hr = Math.floor((dayT * 24 + 6) % 24), tagged = modOn.tags ? tagsMade + garys.length + ' (price)' : tagsMade;
-  $('hud').textContent = tr('FPS: ' + ['20', '20', '20', '-4', 'NaN', 'yes'][Math.floor(Math.random() * 6)] + (modOn.hd ? ' (HD)' : '') + '\nbugs: ' + bugCount() + '/' + bugList().length + (bug ? ' (one is happening)' : '') + '\nBUDGET: ' + (modOn.money ? '$999999999 (there is no shop)' : '$0.00 (we are in debt)') + '\nhelth:  ' + (modOn.god ? '||||||||||||||||||| GOD' : bar(hp / 100) + ' ' + Math.round(hp)) + '\nstamna: ' + bar(stam) + (winded ? ' (wheezing)' : '') +
+  const hr = Math.floor((dayT * 24 + 6) % 24), gone = fakeWipe > 0, bestN = gone ? 0 : Math.floor(Math.max(best, survive)), bugsN = gone ? 0 : bugCount(), tagged = gone ? 0 : modOn.tags ? tagsMade + garys.length + ' (price)' : tagsMade;
+  $('hud').textContent = tr('FPS: ' + ['20', '20', '20', '-4', 'NaN', 'yes'][Math.floor(Math.random() * 6)] + (modOn.hd ? ' (HD)' : '') + '\nbugs: ' + bugsN + '/' + bugList().length + (bug ? ' (one is happening)' : '') + '\nyou got baited: ' + baitCount() + '/' + baitAll.length + '\nRAGE:   ' + bar(rage) + ' ' + mood() + '\nBUDGET: ' + (modOn.money ? '$999999999 (there is no shop)' : '$0.00 (we are in debt)') + '\nhelth:  ' + (modOn.god ? '||||||||||||||||||| GOD' : bar(hp / 100) + ' ' + Math.round(hp)) + '\nstamna: ' + bar(stam) + (winded ? ' (wheezing)' : '') +
     '\ntime: ' + hr + ':00' + (raining ? ' (raining)' : '') + '  wind: ' + wind.length().toFixed(0) + ' m/s' +
-    '\nnot it for: ' + Math.floor(survive) + 's\nbest: ' + Math.floor(Math.max(best, survive)) + 's\ngarys tagged: ' + tagged + (modOn.speed ? '\nspeed: x1.00001' : '') + (modCount() ? '\nmods on: ' + modCount() + ' (useful: 0)' : ''));
+    '\nnot it for: ' + Math.floor(survive) + 's   best: ' + bestN + 's\nwinning: ' + winText() + '   garys tagged: ' + tagged + (modOn.speed ? '\nspeed: x1.00001' : '') + (modCount() ? '\nmods on: ' + modCount() + ' (useful: 0)' : ''));
   $('status').textContent = tr(ko > 0 ? 'you are unconscious' : line + far);
   $('status').style.color = youIt ? '#f22' : '#0f0';
   const g = boardCanvas.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128);
   g.fillStyle = youIt ? '#f00' : '#00a'; g.font = 'bold 20px Comic Sans MS, cursive'; g.textAlign = 'center';
-  g.fillText(tr(line), 128, 28, 244);
-  g.fillStyle = '#000'; g.font = '16px Comic Sans MS, cursive';
-  g.fillText(tr(youIt ? 'slap one. any of them' : 'he is' + far.replace(/[()]/g, '')), 128, 52, 244);
-  g.fillText(tr('health: ' + Math.round(hp) + '   not it for: ' + Math.floor(survive) + 's'), 128, 76, 244);
-  g.fillText(tr('best: ' + Math.floor(Math.max(best, survive)) + 's   garys tagged: ' + tagged), 128, 100, 244);
-  g.fillStyle = '#999'; g.font = '11px Times New Roman, serif';
-  g.fillText(tr('bugs found: ' + bugCount() + '/' + bugList().length), 128, 120);
+  g.fillText(tr(line), 128, 24, 244);
+  g.fillStyle = '#000'; g.font = '15px Comic Sans MS, cursive';
+  g.fillText(tr(youIt ? 'slap one. any of them' : 'he is' + far.replace(/[()]/g, '')), 128, 43, 244);
+  g.fillText(tr('health: ' + Math.round(hp) + '   not it for: ' + Math.floor(survive) + 's'), 128, 61, 244);
+  g.fillText(tr('best: ' + bestN + 's   garys tagged: ' + tagged), 128, 79, 244);
+  g.fillText(tr('bugs: ' + bugsN + '/' + bugList().length + '   baited: ' + baitCount() + '/' + baitAll.length), 128, 97, 244);
+  g.fillStyle = '#ccc'; g.fillRect(6, 104, 244, 19); g.fillStyle = '#f00'; g.fillRect(6, 104, 244 * rage, 19); g.fillStyle = '#000'; g.font = 'bold 14px Comic Sans MS, cursive'; g.fillText(tr('RAGE: ' + mood() + '   winning: ' + winText()), 128, 119, 236);
   boardTex.needsUpdate = true;
 }
 
@@ -1420,6 +1460,7 @@ function setLang(on) {
   water.material.map = (on ? garyMaps : engMaps)[shuffled.indexOf(M.water)];
   modSigns.forEach(s => { s.m.map = signMap(s); });
   groundTexs.forEach(t => { t.image = (on ? garyGrass : grassTex).image; t.needsUpdate = true; });
+  baitSigns.forEach(b => b.draw()); drawPop();
   hudTimer = 0;
 }
 
@@ -1741,6 +1782,642 @@ modCv.addEventListener('pointerdown', e => { modTap(...modAt(e)); e.preventDefau
 modCv.addEventListener('pointermove', e => { if (modLoad <= 0 && modBan <= 0) modHover(modHit(...modAt(e))); });
 $('bMods').addEventListener('click', () => { if (started) modShow(!modOpen); $('bMods').blur(); });
 
+// ---------- the ragebait. this half of the game is trying to make you mad ----------
+// (it lies, it cheats and it is rude. it never touches your arms: moving and jumping are always fair)
+const BAITS = {
+  play: 'the play button ran away from you', trophy: 'you chased a cup', button: 'it said DO NOT PRESS', loot: 'the box had a box in it',
+  secret: 'you walked 100 metres for a sign', shortcut: 'the shortcut was longer', power: 'the power up was for gary', report: 'you reported gary to gary',
+  slide: 'the step moved', step: 'the step was not real', shoved: 'gary was also using the tower', top: 'the prize was gravity',
+  near: 'he was not touching you', hug: 'it was not a free hug', arm: 'his arms are longer than yours', snipe: 'one second before your record',
+  camp: 'it rained gary', win: 'the win bar does not go to 100%', wipe: 'your save file was fine', ad: 'you tried to skip an ad', quiz: 'every answer was wrong',
+  rock: 'a rock beat your record', photo: 'you are the worst player of the day', calm: 'you got mad at a game with 5 colors',
+};
+const SAY_TAG = ['SKILL ISSUE', 'TOO EASY', 'L', 'GET GOOD', 'WOW. SO BAD', 'SIT DOWN', 'THAT WAS SAD', 'NICE TRY (NO)', 'UNLUCKY (JUST BAD)'];
+const SAY_FALL = ['OH NO. ANYWAY', 'BACK TO THE START', 'THE FLOOR MISSED YOU', 'IT SAYS EASY', 'THAT LOOKED EXPENSIVE', 'SO CLOSE (NO)'];
+const GARY_TAG = ['L', 'LLLLL', 'ez', 'too easy', 'cry about it', 'get good', 'go again lol', 'sit down', 'i wasnt even trying', 'hold this L'];
+const GARY_IDLE = ['ur so bad at this', 'are u lost', 'my grandma is a rock and shes faster', 'u walk like a tree', 'skill issue', 'mad?', 'are u even trying', 'u play like a crate', 'yawn', 'is this the tutorial', 'i was afk and i still won',
+  'u really thought u were good', 'i could beat u with no arms', 'can somebody help this player', 'u blinked. embarrassing', 'im winning btw', 'this is why ur last', 'even the trees are laughing', 'nice arms. did they come with a manual', 'dont look behind u'];
+const GARY_IT = ['u cant catch me', 'im RIGHT here', 'too slow', 'are u running or walking', 'over here. no. over here', 'take ur time', 'ill wait', 'do u need a map'];
+const GARY_HIT = ['i let u', 'that was lag', 'doesnt count', 'i wasnt ready', 'ok tryhard', 'reported', 'beginners luck', 'my controller died', 'hacker'];
+const GARY_FALL = ['lol u fell', 'gravity 1, u 0', 'do it again', 'down u go', 'i felt that. jk i didnt', 'the floor says hi'];
+const GARY_STILL = ['hello?? ur turn', 'are u buffering', 'u froze', 'loading brain... 2%', 'did u quit'];
+const GARY_HIGH = ['come down', 'camper', 'scared?', 'u think ur safe up there', 'u live there now?'];
+const GARY_WET = ['coward water', 'nice bath', 'i cant swim but ur still losing', 'hiding in a puddle. ok'];
+const GARY_MAD = ['ur MAD', 'look at those hands shake', 'somebody is mad', 'breathe lol', 'its just a game (im winning)', 'dont break anything'];
+const baitAll = Object.keys(BAITS), COMIC = 'Comic Sans MS, Comic Sans, Chalkboard SE, cursive';
+let baits = {};
+try { baits = JSON.parse(localStorage.getItem('armtag_baits')) || {}; } catch (e) {}
+const baitCount = () => baitAll.filter(k => baits[k]).length;
+const r1 = new V3(), r2 = new V3(), r3 = new V3(), dum = new THREE.Object3D();
+let rage = 0, clock = 0, baitWait = 14, chatWait = 6, chatLine = '', chatT = 0;
+const soon = [], later = (t, fn) => { soon.push({ t, fn }); };
+const lastPick = new Map();
+function pick(l) { let s; do s = l[Math.floor(Math.random() * l.length)]; while (l.length > 1 && s === lastPick.get(l)); lastPick.set(l, s); return s; }
+const mad = d => { rage = clamp(rage + d, 0, 1); };
+function baited(k) {
+  mad(baits[k] ? 0.05 : 0.1);
+  if (baits[k]) return;
+  baits[k] = 1; hudTimer = 0;
+  try { localStorage.setItem('armtag_baits', JSON.stringify(baits)); } catch (e) {}
+  toast('<b>YOU GOT BAITED ' + baitCount() + '/' + baitAll.length + ':</b> ' + BAITS[k]);
+  if (baitCount() === baitAll.length) later(4, () => { say('YOU FELL FOR EVERYTHING', 'all ' + baitAll.length + '. every single one. wow.', 5); tada(); });
+}
+
+// the orchestra
+const tune = (l, vol) => { let t = 0; for (const [f, d] of l) { if (f) setTimeout(() => beep(f, d * 1.2, 'square', vol || 0.07), t * 1000); t += d; } };
+const sad = () => tune([[330, 0.25], [300, 0.25], [280, 0.25], [230, 0.8]], 0.1), tada = () => tune([[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.45]], 0.09), haha = () => tune([[560, 0.08], [500, 0.08], [440, 0.08], [380, 0.16]]);
+// the narrator is whatever robot lives in your computer. MUSIK (or M) shuts him up too
+function voice(t) {
+  try {
+    const s = window.speechSynthesis; if (!s || !musicOn || document.hidden || s.speaking || allGary) return;
+    const u = new SpeechSynthesisUtterance(t.toLowerCase()); u.lang = 'en-US'; u.rate = 1.1; u.pitch = 0.3 + Math.random() * 1.5; u.volume = 0.6; s.speak(u);
+  } catch (e) {}
+}
+
+// ---------- words: in the biggest letters that fit ----------
+function fill(g, text, x, y, w, h, max, color, edge, font) {
+  let size = max + 2, lines;
+  do {
+    size -= 2; g.font = 'bold ' + size + 'px ' + (font || COMIC); lines = [];
+    for (const part of tr(text).split('\n')) { lines.push(''); for (const word of part.split(' ')) { const t = (lines[lines.length - 1] + ' ' + word).trim(); if (lines[lines.length - 1] && g.measureText(t).width > w) lines.push(word); else lines[lines.length - 1] = t; } }
+  } while (size > 8 && (lines.length * size * 1.14 > h || lines.some(l => g.measureText(l).width > w)));
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  lines.forEach((l, i) => {
+    const ty = y + h / 2 + (i - (lines.length - 1) / 2) * size * 1.14;
+    if (edge) { g.strokeStyle = edge; g.lineWidth = Math.max(3, size / 5); g.strokeText(l, x + w / 2, ty, w); }
+    g.fillStyle = color; g.fillText(l, x + w / 2, ty, w);
+  });
+  g.textBaseline = 'alphabetic';
+}
+function art(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; return { c, g: c.getContext('2d'), t }; }
+// one instanced thing made of boxes, so it only costs one draw
+function boxes(list, m) {
+  const im = new THREE.InstancedMesh(unitBox, m, list.length);
+  dum.rotation.set(0, 0, 0);
+  list.forEach((b, i) => { dum.position.set(b[0], b[1], b[2]); dum.scale.set(b[3], b[4], b[5]); dum.updateMatrix(); im.setMatrixAt(i, dum.matrix); });
+  im.frustumCulled = false; scene.add(im); return im;
+}
+// signs. on flat screen you get subtitles for them, because 0.15 pixels per pixel is not a lot
+const baitSigns = [], still = [];
+function board3(text, x, y, z, w, h, turn, bg, fg) {
+  const a = art(Math.round(w * 100), Math.round(h * 100)), m = new THREE.Mesh(unitBox, flat(a.t));
+  m.scale.set(w, h, 0.07); m.position.set(x, y, z); m.rotation.y = turn; scene.add(m); still.push(m);
+  const s = { m, text, set(t) { if (t !== s.text) { s.text = t; s.draw(); } },
+    draw() { a.g.fillStyle = bg || '#fff'; a.g.fillRect(0, 0, a.c.width, a.c.height); a.g.strokeStyle = fg || '#c00'; a.g.lineWidth = 4; a.g.strokeRect(4, 4, a.c.width - 8, a.c.height - 8); fill(a.g, s.text, 10, 8, a.c.width - 20, a.c.height - 16, 44, fg || '#c00'); a.t.needsUpdate = true; } };
+  s.draw(); baitSigns.push(s); return s;
+}
+
+// ---------- SHOUTING. page elements on flat screen, floating signs in a headset ----------
+const MEME = 'Impact, Arial Black, Arial, sans-serif';
+const floaty = (a, w, h, order) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), flat(a.t, 0xffffff, { fog: false, depthTest: false, transparent: true })); m.renderOrder = order; m.visible = false; scene.add(m); return m; };
+const sayA = art(384, 150), sayPanel = floaty(sayA, 1.9, 0.742, 8);
+let sayT = 0;
+function say(big, small, t) {
+  sayT = t || 2.8; voice(big);
+  if (inVR) {
+    sayA.g.clearRect(0, 0, 384, 150); fill(sayA.g, big, 10, 4, 364, small ? 92 : 142, 66, '#fff', '#000', MEME); if (small) fill(sayA.g, small, 10, 98, 364, 48, 28, '#ff0', '#000');
+    sayA.t.needsUpdate = true; if (!sayPanel.visible) { floatTo(sayPanel, 1.9, 0.28, 1); sayPanel.visible = true; }
+  } else {
+    const e = $('say'); e.children[0].textContent = tr(big); e.children[1].textContent = tr(small || ''); e.style.display = 'block';
+    e.style.animation = 'none'; void e.offsetWidth; e.style.animation = '';
+  }
+}
+function floatTo(m, d, up, k) { aheadFlat(r1).multiplyScalar(d).add(headNow); r1.y += up; m.position.lerp(r1, k); m.lookAt(headNow); }
+
+// ---------- garys can talk now. nobody asked for this ----------
+const crown = (g, out) => g.rag > 0 ? out.copy(g.p[0]).setY(g.p[0].y + 0.45) : out.copy(g.group.position).setY(g.group.position.y + ({ gBig: 4.5, gTiny: 0.85, gFlat: 0.75, gSunk: 1.1 }[g.wrong] || 1.95));
+const bubs = once(() => [0, 1, 2].map(() => {
+  const el = document.createElement('div'); el.className = 'bub'; document.body.insertBefore(el, $('sub'));
+  const a = art(256, 96), m = new THREE.Mesh(new THREE.PlaneGeometry(1.33, 0.5), flat(a.t, 0xffffff, { fog: false })); m.visible = false; scene.add(m);
+  return { el, a, m, g: null, t: 0 };
+}));
+function inView(g) { crown(g, r1); if (r1.distanceTo(headNow) > 30) return false; r1.project(camera); return r1.z < 1 && Math.abs(r1.x) < 0.95 && Math.abs(r1.y) < 1.1; }
+function chatToast(g, text) {
+  const d = document.createElement('div'), n = document.createElement('b'), box = $('toasts');
+  d.className = 'toast chat'; n.style.color = GARY_COLORS[garys.indexOf(g)]; n.textContent = tr(g.name) + ': '; d.append(n, tr(text)); box.appendChild(d);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => d.remove(), 6000);
+}
+function speak(g, text, t) {
+  if (!g) return;
+  chatLine = g.name + ': ' + text; chatT = 6; hudTimer = Math.min(hudTimer, 0.05);
+  const base = 200 + garys.indexOf(g) * 37 % 260;
+  for (let i = 0; i < Math.min(8, text.length / 3); i++) setTimeout(() => beepAt(crown(g, r3), base + text.charCodeAt(i * 3) % 9 * 40, 0.05, 'square', 0.05), i * 75);     // his voice
+  if (inVR ? crown(g, r1).distanceTo(headNow) > 34 : !inView(g)) { if (!inVR) chatToast(g, text); return; }
+  const l = bubs(), b = l.find(q => q.g === g && q.t > 0) || l.find(q => q.t <= 0) || l.reduce((a, q) => q.t < a.t ? q : a);
+  b.g = g; b.t = t || 3.2;
+  if (inVR) { const c = b.a.g; c.fillStyle = '#000'; c.fillRect(0, 0, 256, 96); c.fillStyle = '#fff'; c.fillRect(5, 5, 246, 86); fill(c, text, 12, 8, 232, 80, 44, '#000'); b.a.t.needsUpdate = true; } else b.el.textContent = tr(text);
+}
+function stepBubs(dt) {
+  if (!bubs.made && !(bubs.made = chatT > 0)) return;
+  for (const b of bubs()) {
+    if (b.t > 0) b.t -= dt;
+    const on = b.t > 0 && b.g; b.m.visible = !!on && inVR;
+    if (!on) { if (b.up) { b.up = false; b.el.style.display = 'none'; } continue; }
+    crown(b.g, r1); const d = r1.distanceTo(headNow);
+    if (inVR) {      // looks the same size from everywhere, and when he is in your face it is in front of his face
+      const close = d < 2.5, k = clamp((close ? d * 0.7 : d) / 2.8, 0.2, 7);
+      r1.y = close ? Math.min(r1.y + 0.3 * k, headNow.y + d * 0.4) : r1.y + 0.3 * k; if (close) r1.lerp(headNow, 0.3);
+      b.m.scale.setScalar(k); b.m.position.copy(r1); b.m.lookAt(headNow); continue;
+    }
+    r1.project(camera); const show = r1.z < 1 && d < 40;
+    b.up = true; b.el.style.display = show ? 'block' : 'none';
+    if (show) { b.el.style.left = clamp((r1.x + 1) / 2 * innerWidth, 90, innerWidth - 90) + 'px'; b.el.style.top = clamp((1 - r1.y) / 2 * innerHeight, 44, innerHeight - 60) + 'px'; }
+  }
+}
+function nearest(max, test) { let b = null; for (const g of garys) if (g.rag <= 0 && (!test || test(g))) { const d = g.group.position.distanceTo(headNow); if (d < max) { max = d; b = g; } } return b; }
+const jeer = (l, t) => later(t || 0, () => speak(nearest(70), pick(l)));
+
+// ---------- popups. one drawing, used as a page element on flat screen and as a sign in a headset ----------
+const PW = 300, PH = 190, popCv = $('pop'), popA = { c: popCv, g: popCv.getContext('2d'), t: new THREE.CanvasTexture(popCv) }, POP_W = 1.05;
+popA.t.magFilter = popA.t.minFilter = THREE.NearestFilter;
+const popPanel = floaty(popA, POP_W, POP_W * PH / PW, 7);
+let pop = null, popCd = 0;
+function popShow(o) {
+  pop = o; o.age = 0; popCd = 0.6; popCv.style.display = inVR ? 'none' : 'block'; popPanel.visible = inVR;
+  const t = $('touch').getBoundingClientRect(), room = t.width && innerHeight < 520 ? t.left : innerWidth, w = Math.min(PW, room - 16); popCv.style.width = w + 'px'; popCv.style.left = (room - w) / 2 + 'px';
+  if (inVR) floatTo(popPanel, 1.15, -0.12, 1); drawPop(); beep(520, 0.1);
+}
+function popHide() { pop = null; popCv.style.display = 'none'; popPanel.visible = false; }
+function drawPop() {
+  if (!pop) return;
+  const g = popA.g, bevel = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; g.fillRect(x, y, w, 2); g.fillRect(x, y, 2, h); g.fillStyle = '#555'; g.fillRect(x, y + h - 2, w, 2); g.fillRect(x + w - 2, y, 2, h); };
+  bevel(0, 0, PW, PH, '#c0c0c0'); g.fillStyle = '#00a'; g.fillRect(4, 4, PW - 8, 24); g.font = 'bold 15px Arial'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(tr(pop.title), 10, 21, PW - 20);
+  fill(g, pop.text, 10, 32, PW - 20, pop.btns.length ? 96 : 146, pop.size || 30, pop.color || '#000');
+  for (const b of pop.btns) if (!b.off) { bevel(b.x, b.y, b.w, b.h, b.c || '#dfdfdf'); fill(g, b.t, b.x + 4, b.y + 3, b.w - 8, b.h - 6, 24, '#000'); }
+  popA.t.needsUpdate = true;
+}
+function popTap(u, v) {
+  if (!pop || popCd > 0) return false;
+  const b = pop.btns.find(q => !q.off && u >= q.x && u <= q.x + q.w && v >= q.y && v <= q.y + q.h);
+  if (!b) return false;
+  popCd = 0.4; beep(700, 0.05); b.fn(b); return true;
+}
+popCv.addEventListener('pointerdown', e => { popTap(e.offsetX / popCv.clientWidth * PW, e.offsetY / popCv.clientHeight * PH); e.preventDefault(); });
+addEventListener('keydown', e => {
+  if (!pop || inVR || e.repeat) return;
+  const i = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1 }[e.code], b = i === undefined ? null : pop.btns.filter(q => !q.off)[i];
+  if (b) popTap(b.x + 5, b.y + 5);
+});
+const two = (a, b, fn) => [{ x: 16, y: 134, w: 128, h: 44, t: a, fn: () => fn(0) }, { x: 156, y: 134, w: 128, h: 44, t: b, fn: () => fn(1) }];
+const keyHint = n => inVR || lastPointer === 'touch' ? '' : ' [' + n + ']';
+let lastPointer = 'mouse';
+addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
+function stepPop(dt) {
+  popCd -= dt;
+  if (!pop) return;
+  const o = pop; o.age += dt; if (o.tick) o.tick(dt);
+  if (pop !== o || !inVR) return;
+  aheadFlat(r1).multiplyScalar(1.15).add(headNow); r1.y -= 0.12;
+  if (popPanel.position.distanceTo(r1) > 0.75) floatTo(popPanel, 1.15, -0.12, Math.min(1, dt * 4)); else popPanel.lookAt(headNow);       // it follows you, but it holds still while you aim
+  popPanel.updateMatrixWorld();
+  for (const h of hands) {
+    popPanel.worldToLocal(r2.copy(h.world));
+    if (Math.abs(r2.z) > 0.16) continue;
+    if (popTap((r2.x / POP_W + 0.5) * PW, (0.5 - r2.y / (POP_W * PH / PW)) * PH)) { buzz(h); break; }
+  }
+}
+function buzz(h) { try { h.src.gamepad.hapticActuators[0].pulse(0.6, 60); } catch (e) {} }
+
+// ---------- garys with a script ----------
+let boostT = 0, armCd = 24, snipeOk = true, campT = 0, campSaid = false, photoT = 0, photoCd = 0, winP = 3, winRate = 1, fakeWipe = 0, losses = 0, tagLine = null, stillT = 0;
+const campP = new V3(), stillP = new V3(), any = l => l[Math.floor(Math.random() * l.length)];
+function direct(g, t, step, done, it) { g.act = { t, age: 0, step, done, it }; g.vel.set(0, 0, 0); }
+function actOut(g, dt) {
+  const a = g.act, p = g.group.position; a.t -= dt; a.age += dt; a.step(g, p, dt, a);
+  g.shadow.position.set(p.x, Math.max(0, floorAt(p.x, p.y + 0.3, p.z)) + 0.03, p.z);
+  if (a.t <= 0) cut(g, false);
+}
+function cut(g, hit) { const a = g.act; if (!a) return; g.act = null; g.group.position.y = 0; if (a.done) a.done(g, hit, a); }
+const plain = (max, far) => nearest(max || 999, g => !g.wrong && it !== g && !g.act && !(far && g.group.position.distanceTo(headNow) < far));      // the garys who look normal
+const faceMe = (g, wiggle) => { g.group.rotation.y = Math.atan2(headNow.x - g.group.position.x, headNow.z - g.group.position.z) + (wiggle || 0); };
+function walkTo(p, x, z, sp, dt) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), k = d > 0.001 ? Math.min(1, sp * dt / d) : 1; p.x += dx * k; p.z += dz * k; return d; }
+const dance = (g, p, dt, a) => { faceMe(g, Math.sin(a.age * 11) * 0.7); p.y = Math.abs(Math.sin(a.age * 9)) * 0.5; };
+const onGround = () => feetY() < 1.5 && feetY() > -0.4;
+function freeSpot(out, d) {       // somewhere in front of you with nothing in it
+  aheadFlat(r1);
+  for (const a of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.6, -1.6, 2.4, -2.4, 3.1]) {
+    out.set(headNow.x + (r1.x * Math.cos(a) - r1.z * Math.sin(a)) * d, 0.7, headNow.z + (r1.x * Math.sin(a) + r1.z * Math.cos(a)) * d);
+    if (Math.abs(out.x) < MAP - 2 && Math.abs(out.z) < MAP - 2 && !inLake(out.x, out.z, 1) && !sphereVsBoxes(out, 0.6, push)) return true;
+  }
+  return false;
+}
+
+// "im not touching u"
+const NEAR = ['im not touching u', 'still not touching u', 'does this bother u', 'im allowed to be here', 'technically legal', 'not touching. not touching'];
+function goNear() {
+  const g = plain(); if (!g) return false;
+  const p = g.group.position; let n = 0;
+  if (p.distanceTo(headNow) > 13) { aheadFlat(r1); p.set(clamp(headNow.x - r1.x * 9, 2 - MAP, MAP - 2), 0, clamp(headNow.z - r1.z * 9, 2 - MAP, MAP - 2)); toShore(p, 0.6); }     // from behind, obviously
+  direct(g, 9, (g, p, dt, a) => {
+    aheadFlat(r1); const d = walkTo(p, headNow.x + r1.x * 0.95, headNow.z + r1.z * 0.95, 7.6, dt);
+    faceMe(g); p.y = d > 0.3 ? Math.abs(Math.sin(a.age * 16)) * 0.1 : 0;
+    if (!a.there && d < 0.35) { a.there = 0.01; a.t = 8; baited('near'); }
+    if (a.there && (a.there -= dt) <= 0) { a.there = 1.6; speak(g, NEAR[n++ % NEAR.length], 1.5); }
+    if (!onGround()) a.t = 0;
+  }, (g, hit) => speak(g, hit ? 'U TOUCHED ME. REPORTED' : 'ok im bored. bye'));
+}
+// free hugs
+const HUG = ['free hugs', 'come here', 'no tricks', 'u look like u need it'], hugSign = once(() => new THREE.Mesh(unitBox, sign('FREE HUGS', '#fff', '#f0a', true)));
+function goHug() {
+  const g = plain(); if (!g || !freeSpot(r3, 7.5) && !freeSpot(r3, 5)) return false;
+  g.group.position.set(r3.x, 0, r3.z); poof(r3);
+  const s = hugSign(); s.scale.set(1.5, 0.7, 0.05); s.position.set(0, 2.2, 0); s.visible = true; g.group.add(s); let n = 0;
+  direct(g, 24, (g, p, dt, a) => {
+    faceMe(g); p.y = Math.abs(Math.sin(a.age * 5)) * 0.12;
+    if ((a.say = (a.say || 0) - dt) <= 0) { a.say = 4; speak(g, HUG[n++ % HUG.length]); }
+    if (it !== 'you' && me.rag <= 0 && onGround() && Math.hypot(p.x - headNow.x, p.z - headNow.z) < 1.35) { a.got = true; a.t = 0; tagMe(g, 'SIKE', 'it was not a free hug'); baited('hug'); }
+  }, (g, hit, a) => { s.visible = false; if (a.got) direct(g, 2.9, dance); else speak(g, hit ? 'i just wanted a hug' : 'fine. no hug for u'); });
+}
+// long arm of the gary
+const longArm = once(() => { const m = new THREE.Mesh(unitBox, skinM); m.visible = false; scene.add(m); return m; });
+function goArm(g) {
+  const m = longArm(); m.material = g.bodyM; speak(g, 'COME HERE', 1.5);
+  direct(g, 1.3, (g, p, dt, a) => {
+    faceMe(g); r1.set(p.x, 1.05, p.z); r2.copy(headNow); r2.y -= 0.3; const L = r1.distanceTo(r2), k = clamp((a.age - 0.35) / 0.6, 0.03, 1);
+    r2.lerp(r1, 1 - k); m.visible = true; m.position.copy(r1).add(r2).multiplyScalar(0.5); m.lookAt(r2); m.scale.set(0.16, 0.16, L * k);
+    if (L > 12 || !onGround() || me.rag > 0) a.t = 0; else if (k >= 1) { a.t = 0; a.got = true; }
+  }, (g, hit, a) => { m.visible = false; if (!a.got) { if (!hit) speak(g, 'almost'); return; } tagMe(g, 'LONG ARMS', 'you were ' + Math.round(g.group.position.distanceTo(headNow)) + ' metres away. it counts'); baited('arm'); direct(g, 2.9, dance); }, true);
+}
+function tagMe(g, big, small) { tagLine = [big, small]; setIt('you', g.name); r1.set(headNow.x - g.group.position.x, 0, headNow.z - g.group.position.z).normalize(); vel.x += r1.x * 2.5; vel.z += r1.z * 2.5; }
+// one second before your record
+const SNIPE = ['1 second before your record. again', 'he set an alarm for this', 'your record was right there', 'he can see the timer too'];
+function goSnipe() {
+  const g = it; snipeOk = false; if (g.rag > 0) standUp(g);
+  if (!freeSpot(r3, 1.2)) r3.copy(headNow);
+  g.group.position.set(r3.x, 0, r3.z); poof(r3); tagMe(g, 'SO CLOSE', baits.snipe ? pick(SNIPE) : '1 second before your record. he was waiting for it'); baited('snipe'); direct(g, 2.9, dance);
+}
+// you can not sit on a roof forever
+function goRain() {
+  const l = garys.filter(g => !g.wrong && it !== g && !g.act && g.rag <= 0).slice(0, 4);
+  say('CAMPER DETECTED', 'weather forecast: gary', 3);
+  l.forEach((g, i) => later(1.2 + i * 0.4, () => {
+    if (it === g || g.rag > 0) return;
+    g.group.position.set(headNow.x + (i ? Math.random() * 1.6 - 0.8 : 0), headNow.y + 11, headNow.z + (i ? Math.random() * 1.6 - 0.8 : 0)); ragdoll(g, new V3(vel.x, -5, vel.z)); g.rain = 2.5; speak(g, any(['WEEEE', 'INCOMING', 'hi', 'move']));
+  }));
+}
+
+// ---------- what happens when something happens ----------
+const EASIER = { 3: 'very easy', 6: 'baby', 10: 'rock (rocks win this)', 15: 'we do not have anything easier' };
+function onTagged(by, broke) {
+  const g = garys.find(q => q.name === by), l = tagLine; tagLine = null; losses++; mad(0.08); winP = Math.max(1, winP * 0.4); armCd = Math.max(armCd, 25); snipeOk = !baits.snipe || Math.random() < 0.45;
+  if (l) say(l[0], l[1], 3.4); else { say(pick(SAY_TAG), '', 2.6); if (g) speak(g, pick(GARY_TAG)); }
+  later(0.35, haha);
+  if (g && !l) later(0.02, () => g.rag <= 0 && direct(g, 2.9, dance, g => { r1.copy(g.group.position).sub(headNow).setY(0).normalize(); g.vel.copy(r1).multiplyScalar(6); }));       // he dances for exactly as long as you can not tag him back
+  const e = EASIER[losses]; if (e) later(6, () => toast('<b>Notice:</b> difficulty lowered to: ' + e + '.'));
+  if (broke && best >= 3) {
+    const b = Math.floor(best);
+    later(4.6, () => { say('NEW RECORD!!!', b + ' seconds', 2.4); tada(); });
+    later(7.4, () => { say('NEVER MIND', 'a rock just did ' + (b + 1) + ' seconds', 3); sad(); drawLeader(); baited('rock'); });
+  }
+}
+function onTag(g) { mad(-0.06); speak(g, pick(GARY_HIT)); }
+function landed(v) { if (v > 8.5 && me.rag <= 0) { mad(0.03); jeer(GARY_FALL, 0.5); } }
+function onFlop() { if (photoCd <= 0 && photoT <= 0) photoT = 0.55; }
+
+// ---------- the junk at spawn ----------
+const turnTo = (x, z) => Math.atan2(SPAWN.x - x, SPAWN.z - z), uses = [];
+function put(m, x, y, z, turn) { m.position.set(x, y, z); m.rotation.y = turn || 0; scene.add(m); still.push(m); return m; }
+function hide(m, on) { m.hide = on; if (on) m.visible = false; }
+// a button that must not be pressed
+const button = put(new THREE.Mesh(unitBox, flat(null, 0xff0000)), BUTTON[0], 0.87, BUTTON[1]); button.scale.set(0.42, 0.14, 0.42);
+const PRESS = [
+  ['IT SAID DO NOT', 'you had one job'], ['AGAIN??', 'it still says do not'], ['-1 POINT', 'you now have -1 points'], ['OK. A PRIZE', 'look up', () => dropServer()],
+  ['WOW', 'you really like this button. it does not like you'], ['SPEED x10', 'for gary. because of you', () => { boostT = 8; }], ['-100 POINTS', 'stop'], ['THIS BUTTON IS', 'better at the game than you'],
+];
+let presses = 0, pressT = 0;
+uses.push({ p: new V3(BUTTON[0], 0.95, BUTTON[1]), r: 0.36, sign: board3('DO NOT PRESS', BUTTON[0], 1.6, BUTTON[1] - 0.1, 1.5, 0.5, turnTo(...BUTTON), '#ff0', '#c00'), fn() {
+  const l = PRESS[presses++ % PRESS.length]; pressT = 0.3; say(l[0], l[1]); if (l[2]) l[2](); else sad(); jeer(['it said DO NOT', 'can u read', 'who pressed it', 'lol it was u'], 1.2); baited('button');
+} });
+// a trophy that does not want to be yours
+const cupM = flat(null, 0xffd700), CUP_ART = [[0, 0.04, 0, 0.3, 0.08, 0.3], [0, 0.16, 0, 0.08, 0.18, 0.08], [0, 0.38, 0, 0.34, 0.28, 0.34], [-0.23, 0.4, 0, 0.1, 0.16, 0.06], [0.23, 0.4, 0, 0.1, 0.16, 0.06]];
+const cup = put(boxes(CUP_ART, cupM), CUP[0], 0.9, CUP[1]); board3('FREE TROPHY', CUP[0], 1.85, CUP[1] - 0.1, 1.4, 0.45, turnTo(...CUP), '#00a', '#ff0');
+let cupS = 0, cupT = 0;
+function cupHome(t) { poof(cup.position); cupS = 2; cupT = t; hide(cup, true); }
+function stepCup(dt, ok) {
+  cup.rotation.y += dt * 2.5; cupT += dt;
+  const c = cup.position, dx = c.x - headNow.x, dz = c.z - headNow.z, d = Math.hypot(dx, dz) || 0.01;
+  if (cupS === 2) { if (cupT > 0) { cupS = 0; c.set(CUP[0], 0.9, CUP[1]); hide(cup, false); } return; }
+  if (cupS === 0) { if (ok && d < 2.1 && feetY() < 2) { cupS = 1; cupT = 0; beep(900, 0.1); beep(1300, 0.15); jeer(['get it', 'ITS RUNNING', 'so close', 'faster'], 1); } return; }
+  // it is a little bit faster than you. if you give up, it waits
+  const sp = d < 2.2 ? 7.6 : d < 4 ? 5.2 : d < 7 ? 2 : 0, w = Math.sin(cupT * 2.3) * 0.7, hx = -(c.x) / 14, hz = -(c.z - 2) / 14, k = Math.max(0, Math.hypot(hx, hz) - 0.6) * 2.2;
+  r1.set((dx * Math.cos(w) - dz * Math.sin(w)) / d + hx * k, 0, (dx * Math.sin(w) + dz * Math.cos(w)) / d + hz * k).normalize();
+  c.x += r1.x * sp * dt; c.z += r1.z * sp * dt;
+  r2.set(c.x, 0.4, c.z); if (sphereVsBoxes(r2, 0.3, push)) { c.x += push.x; c.z += push.z; }
+  c.y = sp ? Math.abs(Math.sin(cupT * 12)) * 0.35 : 0;
+  if (cupT > 3) { if (!cup.told) { cup.told = true; baited('trophy'); } }
+  r2.set(c.x, c.y + 0.3, c.z);
+  if (cupT > 0.5 && ok && (d < 0.6 && feetY() < 1 || inVR && hands.some(h => h.world.distanceTo(r2) < 0.3))) { cupHome(-25); say('2ND PLACE', 'out of 1 player'); tada(); later(1.4, sad); baited('trophy'); }
+  else if (cupT > 17 || d > 24) { cupHome(-6); say('TOO SLOW', 'the trophy went home'); sad(); baited('trophy'); }
+}
+// a box
+const loot = put(new THREE.Mesh(unitBox, sign('LOOT', '#93f', '#ff0', false)), LOOT[0], 0.35, LOOT[1], turnTo(...LOOT)), RARE = ['a smaller box', 'a smaller box (rare)', 'a smaller box (epic)', 'a smaller box (legendary)', 'the smallest box (mythic)'];
+let lootN = 0, lootT = 0;
+const lootSize = () => { const s = 0.7 * Math.pow(0.67, lootN); loot.scale.setScalar(s); loot.position.y = s / 2; }; lootSize();
+uses.push({ p: loot.position, r: 0.5, sign: board3('FREE LOOT BOX', LOOT[0], 1.35, LOOT[1], 1.4, 0.4, turnTo(...LOOT), '#93f', '#ff0'), fn() {
+  if (lootT > 0) return;
+  poof(loot.position); tada();
+  if (lootN < RARE.length) { say('YOU GOT', RARE[lootN++]); lootSize(); }
+  else { hide(loot, true); lootT = 45; say('NOTHING', 'chance: 1 in 1. so lucky'); later(0.8, sad); baited('loot'); }
+} });
+// report a gary
+const blue = put(new THREE.Mesh(unitBox, flat(null, 0x0066ff)), REPORT[0], 0.86, REPORT[1]); blue.scale.set(0.36, 0.12, 0.36);
+uses.push({ p: new V3(REPORT[0], 0.92, REPORT[1]), r: 0.36, sign: board3('REPORT A GARY', REPORT[0], 1.5, REPORT[1], 1.5, 0.45, turnTo(...REPORT), '#fff', '#06f'), fn() {
+  if (pop) return;
+  const g = it === 'you' ? nearest(300) : it, who = g ? g.name : 'gary 1', at = [[0, 'reporting ' + who + ' for being better than you...'], [2.2, 'your report will be reviewed by: ' + who], [4.6, 'verdict: skill issue. you have been reported.']]; let n = 0;
+  popShow({ title: 'report a player', text: at[0][1], btns: [], tick() {
+    if (n < 2 && this.age > at[n + 1][0]) { this.text = at[++n][1]; if (n === 2) { this.color = '#c00'; sad(); } else beep(600, 0.1); drawPop(); }
+    if (this.age > 7.5) { popHide(); baited('report'); speak(g, 'i saw that'); }
+  } });
+} });
+// speed! power! for somebody else
+const POWERS = ['SPEED x10', 'SUPER JUMP', 'FREE WIN', 'GOD MODE'];
+const powers = POWER.map(([x, z], i) => { const m = put(new THREE.Mesh(unitBox, sign(POWERS[i], ['#0cf', '#f0f', '#fd0', '#0f0'][i], '#000', false)), x, 1, z); m.scale.setScalar(0.75); baitSigns.push({ m, text: 'free ' + POWERS[i], draw() {} }); return { m, n: POWERS[i], off: 0 }; });
+function stepPowers(dt, ok) {
+  for (const q of powers) {
+    q.m.rotation.y += dt * 1.6;
+    if (q.off > 0) { q.off -= dt; if (q.off <= 0) hide(q.m, false); }
+    else if (ok && Math.hypot(q.m.position.x - headNow.x, q.m.position.z - headNow.z) < 1.15 && feetY() < 1.6) {
+      const g = it === 'you' ? nearest(300) : it; q.off = 45; hide(q.m, true); poof(q.m.position); boostT = 8;
+      say(q.n, 'for ' + (g ? g.name : 'gary')); tada(); if (g) later(1, () => speak(g, 'thx')); baited('power');
+    }
+  }
+}
+// the shortcut
+const PORTAL_TEXT = ['SHORTCUT', 'SHORTCUT BACK', 'ACTUAL SHORTCUT BACK', 'SORRY. THIS ONE', 'OK THIS ONE. PROMISE'], portalM = flat(tex(32, 32, g => { ['#006', '#03c', '#0af', '#fff'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * 4, i * 4, 32 - i * 8, 32 - i * 8); }); }));
+PORTALS.forEach(([x, z, nx, nz], i) => { put(new THREE.Mesh(unitBox, portalM), x, 1.25, z).scale.set(nx ? 0.08 : 1.75, 2.5, nx ? 1.75 : 0.08); board3(PORTAL_TEXT[i], x + nx * 0.2, 3.05, z + nz * 0.2, 2.2, 0.55, Math.atan2(nx, nz), '#06f', '#fff'); });
+let portalCd = 0;
+function stepPortals(dt, ok) {
+  portalCd -= dt; if (!ok || portalCd > 0 || feetY() > 1) return;
+  for (let i = 0; i < PORTALS.length; i++) {
+    const [x, z, nx, nz] = PORTALS[i], dx = headNow.x - x, dz = headNow.z - z;
+    if (Math.abs(dx * nx + dz * nz) > 0.45 || Math.abs(dx * nz) + Math.abs(dz * nx) > 0.95) continue;
+    const [X, Z, NX, NZ] = PORTALS[(i + 1) % PORTALS.length];
+    rig.position.x += X + NX * 1.8 - headNow.x; rig.position.z += Z + NZ * 1.8 - headNow.z; rig.position.y = 0.02 - feetOff; vel.set(0, 0, 0); past.length = 0; portalCd = 1.5; beep(500, 0.2); beep(250, 0.3);
+    if (!inVR) yaw = Math.atan2(-NX, -NZ);
+    if (i === 0) { say('SHORTCUT', 'you are now ' + Math.round(Math.hypot(X, Z - 2)) + ' metres away from where you were'); later(3.4, () => baited('shortcut')); }
+    else if (i === PORTALS.length - 1) { say('WELCOME BACK', 'you could have stayed here'); haha(); } else say('NOPE', 'other corner. try the next one');
+    return;
+  }
+}
+// the secret
+const SECRET_TEXT = ['BIG SECRET: THAT WAY', 'GOOD. KEEP GOING', 'ALMOST THERE', '99% THERE', 'OK NOW 99% THERE', 'IT IS SO WORTH IT', 'DO NOT GIVE UP LIKE LAST TIME', 'THIS IS THE LAST SIGN', 'THAT WAS A LIE. NEXT ONE', 'THE SECRET IS AT SPAWN. BEHIND THE SCOREBOARD'];
+SECRET.forEach(([x, z], i) => board3(SECRET_TEXT[i], x + 0.1, 1.55, z, 2, 0.75, i ? Math.PI / 2 : turnTo(x, z), i === 9 ? '#ff0' : '#fff', '#000'));
+board3('MADE YOU LOOK', 0, 2.3, -9.3, 2, 0.7, Math.PI, '#f0f', '#fff');
+let secretRead = false;
+function stepSecret() {
+  const e = SECRET[SECRET.length - 1];
+  if (!secretRead && Math.hypot(headNow.x - e[0], headNow.z - e[1]) < 4.5) { secretRead = true; say('IT WAS AT SPAWN', 'you walked right past it. ' + Math.round(-e[0]) + ' metres ago'); haha(); baited('secret'); }
+  if (secretRead && headNow.z < -9.6 && Math.hypot(headNow.x, headNow.z + 10.4) < 2.2) { secretRead = false; say('MADE YOU LOOK', 'that is the secret'); haha(); }
+}
+// the leaderboard. a rock is on it
+const leader = board3('TOP PLAYERS', LEAD[0], 2.25, LEAD[1], 3.2, 2.5, turnTo(...LEAD), '#003', '#ff0');
+function drawLeader() { const b = fakeWipe > 0 ? 0 : Math.floor(best); leader.set('TOP PLAYERS\n1. gary 4: 99999s\n2. a rock: ' + (b + 1) + 's\n3. a tree: ' + (b + 1) + 's\n...\n99. YOU: ' + b + 's'); }
+drawLeader();
+// the wall of shame: a real photo of the last time you fell over
+const shame = put(new THREE.Mesh(unitBox, flat(label('your face', '#222', '#fff'))), -8.72, 1.15, -1); shame.scale.set(0.05, 1.5, 2);
+board3('WORST PLAYER OF THE DAY', -8.7, 2.12, -1, 2.4, 0.4, Math.PI / 2, '#c00', '#ff0');
+const shot = once(() => ({ rt: new THREE.WebGLRenderTarget(128, 96, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), cam: new THREE.PerspectiveCamera(55, 4 / 3, 0.05, 80) }));
+let photos = 0, photoSeen = 0;
+function takePhoto() {
+  const { rt, cam } = shot(), q = me.p[2];
+  for (let i = 0; i < 9; i++) {       // walk around the body until nothing is in the way
+    const a = i * 2.4, d = i < 8 ? 2.4 : 1.2; cam.position.set(q.x + Math.cos(a) * d, q.y + 1, q.z + Math.sin(a) * d);
+    if (!sphereVsBoxes(cam.position, 0.2, push) && !sphereVsBoxes(r1.copy(cam.position).add(q).multiplyScalar(0.5), 0.1, push)) break;
+  }
+  cam.lookAt(q.x, q.y + 0.1, q.z); cam.updateMatrixWorld();
+  const was = [sayPanel, popPanel, modPanel, finger, ...hands.flatMap(h => [h.mesh, h.arm]), ...(bubs.made ? bubs().map(b => b.m) : [])].map(m => [m, m.visible]), body = [me.ragHead, ...me.ragMeshes.filter(Boolean)].map(m => [m, m.visible]);
+  was.forEach(([m]) => { m.visible = false; }); body.forEach(([m]) => { m.visible = true; });
+  renderer.xr.enabled = false; renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.xr.enabled = true;
+  was.concat(body).forEach(([m, v]) => { m.visible = v; });
+  shame.material.map = rt.texture; shame.material.needsUpdate = !photos++; photoCd = 8; beep(2000, 0.05); setTimeout(() => beep(1200, 0.08), 70);
+  if (photos === 1) later(4, () => toast('<b>camera:</b> your photo is on the wall at spawn now.'));
+}
+
+// ---------- VERY EASY TOWER ----------
+const stepsM = boxes(Array.from({ length: 12 }, () => [0, -99, 0, 1, 1, 1]), M.ez), steps = [], TRICKS = ['slide', 'step', 'shoved', 'top'];
+still.push(stepsM);
+for (let i = 0; i < 12; i++) {
+  const a = 2.15 + i * 0.95, top = i === 11, s = { nx: Math.cos(a), nz: Math.sin(a), top: top ? 11.3 : 0.85 + i * 0.95, w: top ? 3 : 1.45, out: 0, t: 0, off: 0, x: 0, z: 0, b: new THREE.Box3(new V3(TW[0] - 4.6, 0, TW[1] - 4.6), new V3(TW[0] + 4.6, 1, TW[1] + 4.6)) };
+  s.r = top ? 0 : 1.8; addCollider(s.b); steps.push(s);
+}
+const prize = put(boxes(CUP_ART, cupM), TW[0], 11.3, TW[1]), pole = put(new THREE.Mesh(unitBox, M.pole), TW[0], 5.5, TW[1]), poleB = new THREE.Box3(new V3(TW[0] - 0.4, 0, TW[1] - 0.4), new V3(TW[0] + 0.4, 11, TW[1] + 0.4)); pole.scale.set(0.8, 11, 0.8); addCollider(poleB);
+board3('VERY EASY TOWER (ages 3+)', 4.3, 1.5, -6.9, 1.9, 0.75, turnTo(4.3, -6.9), '#f70', '#fff'); board3('PRIZE', TW[0], 12.6, TW[1], 1.4, 0.5, turnTo(...TW), '#ff0', '#c00');
+function drawSteps() {
+  dum.rotation.set(0, 0, 0);
+  steps.forEach((s, i) => {
+    s.x = TW[0] + s.nx * (s.r + s.out); s.z = TW[1] + s.nz * (s.r + s.out); const y = s.off > 0 ? -99 : s.top;
+    s.b.min.set(s.x - s.w / 2, y - 0.3, s.z - s.w / 2); s.b.max.set(s.x + s.w / 2, y, s.z + s.w / 2);
+    dum.position.set(s.x, y - 0.15, s.z); dum.scale.set(s.w, 0.3, s.w); dum.updateMatrix(); stepsM.setMatrixAt(i, dum.matrix);
+  });
+  stepsM.instanceMatrix.needsUpdate = true;
+  const gone = steps[11].off > 0; hide(pole, gone); poleB.max.y = gone ? -99 : 11; poleB.min.y = gone ? -100 : 0;
+}
+drawSteps();
+let trick = 0, lastStep = -1, fooled = 0, tricking = false;
+function tricked(k, n) {
+  fooled = 3; tricking = true;
+  later(k === 'top' ? 1.7 : k === 'shoved' ? 1.9 : 1, () => {
+    tricking = false;
+    if (me.rag <= 0 && feetY() > steps[n - 1].top - 0.7) { fooled = 0; return; }       // you got away with it. so it happens again on the next one
+    trick++; say(pick(SAY_FALL), 'you got to step ' + n + ' of ' + steps.length); sad(); jeer(GARY_FALL, 1.2); baited(k);
+  });
+}
+function stepTower(dt, ok) {
+  let dirty = false; fooled -= dt;
+  for (const s of steps) {
+    if (s.off > 0) { s.off -= dt; if (s.off <= 0) dirty = true; }
+    if (s.t > 0) { s.t = Math.max(0, s.t - dt); s.out = s.t > 2.35 ? (2.6 - s.t) / 0.25 * 2.1 : s.t > 0.5 ? 2.1 : s.t / 0.5 * 2.1; dirty = true; }
+  }
+  if (steps[11].off <= 0 && prize.hide) { hide(prize, false); dirty = true; }
+  const d = Math.hypot(headNow.x - TW[0], headNow.z - TW[1]), feet = feetY(), k = TRICKS[trick % 4];
+  if (d > 7) lastStep = -1;
+  else if (ok) {
+    let on = -1;
+    steps.forEach((s, i) => {
+      if (s.off > 0) return; const m = s.w / 2 + 0.27;
+      if (grounded && Math.abs(headNow.x - s.x) < m && Math.abs(headNow.z - s.z) < m && Math.abs(feet - s.top) < 0.2) on = i;
+      if (inVR && hands.some(h => h.touching && Math.abs(h.world.x - s.x) < m && Math.abs(h.world.z - s.z) < m && Math.abs(h.world.y - s.top) < 0.4)) on = Math.max(on, i);
+    });
+    if (tricking) {}
+    else if (k === 'slide' && lastStep > 1 && lastStep < 6 && (on === lastStep + 1 || on < 0 && feet > steps[lastStep].top - 0.4 && Math.hypot(headNow.x - steps[lastStep + 1].x, headNow.z - steps[lastStep + 1].z) < 1.7)) { steps[lastStep + 1].t = 2.6; beep(700, 0.15); tricked(k, lastStep + 1); }
+    else if (k === 'step' && on > 4 && on < 10) { steps[on].off = 3; dirty = true; beep(500, 0.2); tricked(k, on + 1); }
+    else if (k === 'shoved' && on > 6 && on < 11) goShove(on + 1);
+    else if (k === 'top' && on === 11 && d < 1.25) { for (const s of steps) s.off = 3; hide(prize, true); poof(prize.position); hp = Math.max(hp, 70); dirty = true; say('THE PRIZE IS', 'gravity', 2); tricked(k, 12); }
+    if (on >= 0) lastStep = on;
+    if (grounded && feet < 0.4) { if (lastStep > 1 && fooled <= 0) { say(pick(SAY_FALL), 'you got to step ' + (lastStep + 1) + ' of ' + steps.length, 2.2); jeer(GARY_FALL, 0.8); mad(0.05); } lastStep = -1; }
+  }
+  if (dirty) drawSteps();
+}
+function goShove(n) {
+  const g = plain(), s = steps[n]; if (!g) return;
+  g.group.position.set(s.x, s.top, s.z); poof(g.group.position); speak(g, 'hi', 1.2); tricked('shoved', n);
+  direct(g, 2.6, (g, p, dt, a) => {
+    faceMe(g); p.y = s.top + (a.age > 0.8 ? Math.abs(Math.sin(a.age * 9)) * 0.3 : 0);
+    if (a.age > 0.75 && !a.did) { a.did = true; if (me.rag <= 0 && feetY() > 4) { speak(g, 'oops'); r1.set(headNow.x - TW[0], 0, headNow.z - TW[1]).normalize(); ragdollMe(r1.multiplyScalar(4.5).setY(2.5)); } }
+  });
+}
+
+// ---------- popups about nothing ----------
+const ADS = ['BAD AT GAMES? try GETTING GOOD. now only $9.99', 'LEARN TO JUMP! a 12 hour video course. by a rock', 'TIRED OF LOSING? we are tired of watching it', 'WINNING: a new hobby. ask a gary near you'];
+function goAd() {
+  const seq = [5, 4, 3, 2, 2, 1, 1, 3, 2, 1], text = pick(ADS); let i = 0, t = 0, cheats = 0, moved = false;
+  const b = { x: 156, y: 138, w: 128, h: 40, t: 'SKIP IN 5', fn() {
+    if (i < seq.length) { if (cheats++ < 3) i = Math.max(0, i - 2); b.t = '+2 FOR CLICKING'; t = 0; }
+    else if (!moved) { moved = true; b.x = 16; b.t = 'SKIP' + keyHint(1); beep(300, 0.1); }
+    else { popHide(); say('THANKS FOR WATCHING', 'nobody ever watches the whole ad'); baited('ad'); return; }
+    drawPop();
+  } };
+  popShow({ title: 'ADVERTISEMENT', text, color: '#c00', btns: [b], tick(dt) {
+    t += dt; if (t < 0.75) return;
+    if (i < seq.length) { t = 0; i++; b.t = i < seq.length ? 'SKIP IN ' + seq[i] : 'SKIP' + keyHint(1); drawPop(); }
+    else if (t > 7) { popHide(); toast('<b>ad:</b> you watched all of it. nobody has ever done that.'); }
+  } });
+}
+const QUIZ = [
+  ['what is 2 + 2?', '4', 'also 4', ['WRONG', 'it was fish'], ['WRONG', 'it was the other 4']],
+  ['are you mad?', 'yes', 'no', ['WE KNOW', 'thank you for being honest'], ['LIAR', 'your hands say yes']],
+  ['do you want to win?', 'YES', 'NO', ['NO', 'good question though'], ['OK', 'it is already working']],
+  ['who is the best at this game?', 'me', 'gary', ['LOL', 'no really. who'], ['CORRECT', 'you win 0 points']],
+  ['which button is right?', 'this one', 'this one', ['WRONG', 'the other one'], ['WRONG', 'the other one']],
+  ['would you like fewer popups?', 'yes', 'yes please', ['NOTED', 'we added 2 more'], ['SO POLITE', 'still no']],
+];
+function goQuiz() {
+  const q = pick(QUIZ);
+  popShow({ title: 'quick question', text: q[0], btns: two(q[1] + keyHint(1), q[2] + keyHint(2), i => { popHide(); say(q[3 + i][0], q[3 + i][1]); sad(); baited('quiz'); }), tick() { if (this.age > 12) { popHide(); say('TIME IS UP', 'that was also wrong'); sad(); baited('quiz'); } } });
+}
+// nothing gets deleted, sent or installed. it is only words
+const WIPES = [
+  ['deleting your save file', 'done. your save file is gone.', 'JK', 'your save file is fine. your gameplay is not'],
+  ['telling your grandma your score', 'done. she is laughing.', 'SHE BEAT IT', 'first try. she was asleep'],
+  ['making your arms 1 cm shorter', 'done. try to reach something now.', 'JK', 'your arms are fine. you are just bad'],
+  ['installing 40 more garys', 'done. they are behind you.', 'JK', 'only 1 of them is behind you'],
+];
+let wipes = 0;
+function goWipe() {
+  const w = WIPES[wipes++ % WIPES.length], real = w === WIPES[0], at = [[1, '31%'], [2, '78%'], [3, '99%'], [4.6, '99% (dramatic pause)'], [6, w[1]]]; let n = 0, no = '';
+  popShow({ title: 'armtag.exe', text: w[0] + '... 4%', btns: two('CANCEL' + keyHint(1), 'CANCEL' + keyHint(2), () => { if (n < 4) { pop.age += 0.9; no = 'cancel failed. '; beep(90, 0.2); } }), tick() {
+    if (n < at.length && this.age > at[n][0]) { this.text = (n < 4 ? no + w[0] + '... ' : '') + at[n++][1]; if (n === at.length) { this.btns = []; this.color = '#c00'; if (real) fakeWipe = 6; hudTimer = 0; drawLeader(); sad(); } else beep(400, 0.05); drawPop(); }
+    if (this.age > 8) { popHide(); later(2.5, () => { fakeWipe = 0; hudTimer = 0; drawLeader(); say(w[2], w[3], 3.5); haha(); baited('wipe'); }); }
+  } });
+}
+const noPop = () => !pop && !modOpen;
+const EVENTS = { near: [() => it !== 'you' && onGround(), goNear], ad: [noPop, goAd], hug: [() => it !== 'you' && onGround(), goHug], quiz: [noPop, goQuiz], wipe: [noPop, goWipe] };
+let lastBait = '', bag = [];
+function nextBait() {       // all of them once before any of them comes back
+  const can = () => bag.filter(k => k !== lastBait && EVENTS[k][0]()); let l = can(); if (!l.length) { bag = Object.keys(EVENTS); l = can(); }
+  const unseen = l.filter(k => !baits[k]), k = any(unseen.length ? unseen : l); if (!k || EVENTS[k][1]() === false) return false;
+  bag.splice(bag.indexOf(k), 1); lastBait = k; return true;
+}
+
+// ---------- the rage meter. it watches how hard you shake the mouse, your phone or your hands ----------
+let shakes = 0, mash = 0, wasDx = 0, madT = 0, touchX = 0;
+const wiggle = dx => { if (Math.abs(dx) < 14) return; if (dx * wasDx < 0) shakes++; wasDx = dx; };
+addEventListener('mousemove', e => { if (started && !inVR) wiggle(e.movementX); });
+addEventListener('touchmove', e => { const x = e.touches[0].clientX; wiggle((x - touchX) * 1.5); touchX = x; }, { passive: true });
+addEventListener('keydown', e => { if (!e.repeat) mash++; });
+addEventListener('pointerdown', () => { mash++; });
+function stepTemper(dt, ok) {
+  if (inVR && ok) for (const h of hands) {      // hands going back and forth in the air. pushing yourself around does not count
+    h.quiet = h.touching || h.held ? 0.3 : (h.quiet || 0) - dt; h.was = h.was || new V3(); h.go = h.go || new V3();
+    r1.copy(h.pos).sub(h.was).divideScalar(dt * ARM); h.was.copy(h.pos);
+    if (h.quiet <= 0 && r1.length() > 1.5) { if (r1.dot(h.go) < 0) shakes += 0.7; h.go.copy(r1); }
+  }
+  shakes = clamp(shakes - dt * 4, 0, 14); mash = clamp(mash - dt * 5, 0, 16); madT -= dt; rage = Math.max(0, rage - dt * 0.005);
+  if (shakes > 6 || mash > 9) { mad(dt * 0.22); if (madT <= 0) { madT = 7; jeer(GARY_MAD); } }
+  if (rage > 0.99 && ok && !pop && sayT <= 0) {
+    rage = 0.35; say('U MAD?', 'rage meter: full. thank you for playing', 3.2); tada(); baited('calm');
+    garys.filter(g => g.rag <= 0 && it !== g && !g.act).sort((a, b) => a.group.position.distanceTo(headNow) - b.group.position.distanceTo(headNow)).slice(0, 5).forEach(g => direct(g, 4, dance)); jeer(GARY_MAD, 0.6);
+    later(3.6, () => { if (!pop) popShow({ title: 'rage quit', text: 'do you want to rage quit?', btns: two('YES' + keyHint(1), 'NO' + keyHint(2), i => { popHide(); say(i ? 'THEN CALM DOWN' : 'NO', i ? 'it is a game about boxes' : 'you live here now'); }), tick() { if (this.age > 10) { popHide(); say('TOO MAD TO ANSWER'); } } }); });
+  }
+}
+const MOODS = ['calm (for now)', 'a bit mad', 'mad', 'very mad', 'STEAMING'], mood = () => MOODS[Math.min(4, Math.floor(rage * 5))];
+const winText = () => (winP < 99 ? Math.floor(winP) : winP.toFixed(2)) + '%';
+
+// signs that are close enough get subtitles, and what is too far away is not drawn
+let signT = 0, subNow = '';
+function stepSigns(dt) {
+  if ((signT -= dt) > 0) return; signT = 0.15;
+  const far = scene.fog.far + 8; let best = null, top = 0.9;
+  for (const m of still) m.visible = !m.hide && (m === stepsM ? prize : m).position.distanceTo(headNow) < far;
+  if (!inVR && ko <= 0 && me.rag <= 0) { camera.getWorldDirection(r1); for (const s of baitSigns) if (!s.m.hide) { r2.copy(s.m.position).sub(headNow); const d = r2.length() || 1, k = r1.dot(r2) / d; if (d < 8.5 && k > top) { top = k; best = s; } } }
+  const u = best && uses.find(q => q.sign === best), text = !best ? '' : best.text.replace(/\n/g, ' / ') + (u ? lastPointer === 'touch' ? ' (SHOVE it)' : ' (click it)' : '');
+  if (text !== subNow) { subNow = text; const e = $('sub'); e.textContent = tr(text); e.style.display = text ? 'block' : 'none'; }
+}
+function stepUses(ok) {
+  if (!ok) return;
+  let best = null, top = 0.6;
+  for (const u of uses) {
+    if (inVR) { u.was = u.was || []; hands.forEach((h, i) => { const on = h.world.distanceTo(u.p) < u.r; if (on && !u.was[i]) { buzz(h); u.fn(); } u.was[i] = on; }); }
+    else if (shoveAnim === 1) { camera.getWorldDirection(r1); r2.copy(u.p).sub(headNow); const d = r2.length(), k = r1.dot(r2) / (d || 1); if (d < 2.7 && k > top) { top = k; best = u; } }
+  }
+  if (best) best.fn();
+}
+
+function stepRage(dt) {
+  const ok = me.rag <= 0 && ko <= 0; clock += dt;
+  for (let i = 0; i < soon.length; i++) { const s = soon[i]; if ((s.t -= dt) <= 0) { soon.splice(i--, 1); s.fn(); } }
+  for (const g of garys) {
+    if (g.act && (g.rag > 0 || it === g && !g.act.it)) cut(g, true);
+    if (g.rain > 0) { g.rain -= dt; if (ok && g.rag > 0 && g.p.some(q => Math.hypot(q.x - headNow.x, q.z - headNow.z) < 0.55 && q.y < headNow.y + 0.3 && q.y > headNow.y - 1)) { g.rain = 0; ragdollMe(new V3(Math.random() * 6 - 3, 2, Math.random() * 6 - 3)); baited('camp'); } }
+  }
+  if (sayT > 0) { sayT -= dt; if (sayPanel.visible) floatTo(sayPanel, 1.9, 0.28, Math.min(1, dt * 3)); if (sayT <= 0) { sayPanel.visible = false; $('say').style.display = 'none'; } }
+  chatT -= dt; boostT -= dt; armCd -= dt; photoCd -= dt; if (fakeWipe > 0) fakeWipe -= dt; if (lootT > 0 && (lootT -= dt) <= 0) { lootN = 0; lootSize(); hide(loot, false); }
+  pressT -= dt; button.position.y = pressT > 0 ? 0.82 : 0.87;
+  stepBubs(dt); stepPop(dt); stepSigns(dt); stepUses(ok); stepCup(dt, ok); stepTower(dt, ok); stepPortals(dt, ok); stepPowers(dt, ok); stepSecret(); stepTemper(dt, ok);
+  if (photoT > 0) { if (me.rag <= 0) photoT = 0; else if ((photoT -= dt) <= 0) takePhoto(); }
+  if (photos && !photoSeen && ok && seenBy(shame.position) && shame.position.distanceTo(headNow) < 8) { photoSeen = 1; say('WORST PLAYER OF THE DAY', 'congratulations'); tada(); baited('photo'); }
+  // almost winning
+  if (ok && it !== 'you') winP += dt * winRate * (winP < 90 ? 2.2 : winP < 99 ? 0.6 : (99.995 - winP) * 0.25);
+  if (winP > 99.9 && ok && sayT <= 0) { winP = 3; say('YOU ARE WINN', '99.99%', 1.7); tada(); later(1.9, () => { say('NEVER MIND', 'gary was at 100% the whole time', 3); sad(); baited('win'); }); }
+  if (!ok) return;
+  if (it !== 'you' && tagCooldown <= 0) {
+    const d = it.group.position.distanceTo(headNow);
+    if (snipeOk && best >= 12 && survive > best - 1.2 && survive < best && onGround()) goSnipe();
+    else if (armCd <= 0 && it.rag <= 0 && !it.act && d > 2.6 && d < 8 && onGround()) { armCd = 60 + Math.random() * 50; goArm(it); }
+  }
+  // camping
+  if (campP.distanceTo(headNow) > 7) { campP.copy(headNow); campT = Math.min(campT, 0); campSaid = false; }
+  if (feetY() > 1.7 && Math.hypot(headNow.x - TW[0], headNow.z - TW[1]) > 6) { campT += dt; if (campT > 8 && !campSaid) { campSaid = true; jeer(GARY_HIGH); } if (campT > 16) { campT = -20; campSaid = false; goRain(); } }
+  // small talk
+  chatWait -= dt;
+  if (vel.lengthSq() > 0.3 || headNow.distanceTo(stillP) > 0.6) { stillP.copy(headNow); stillT = 0; } else stillT += dt;
+  if (chatWait <= 0) {
+    chatWait = 7 + Math.random() * 7;
+    speak(nearest(60, g => !g.act), pick(rage > 0.7 && Math.random() < 0.5 ? GARY_MAD : subm > 0.4 ? GARY_WET : feetY() > 3 ? GARY_HIGH : stillT > 9 ? GARY_STILL : it === 'you' && Math.random() < 0.7 ? GARY_IT : GARY_IDLE));
+  }
+  baitWait -= dt; if (baitWait <= 0 && noPop() && sayT <= 0) baitWait = nextBait() ? 15 + Math.random() * 9 : 3;
+}
+function rageBegin() {
+  later(0.7, () => say('TRY NOT TO GET MAD', 'difficulty: easy (for gary)', 3)); later(4.4, () => speak(nearest(90), any(['oh no. u again', 'ez', 'is this the new one', 'this will not take long'])));
+  if (dodges) later(7.5, () => baited('play'));
+  chatWait = 9; baitWait = 13;
+}
+function rageMode() { if (pop) popHide(); sayT = 0; sayPanel.visible = false; ['say', 'sub'].forEach(k => { $(k).style.display = 'none'; }); subNow = ''; if (bubs.made) bubs().forEach(b => { b.t = 0; b.m.visible = false; b.el.style.display = 'none'; }); }
+// nobody can hear you
+addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && started) toast('<b>chat:</b> you are muted. reason: losing.'); });
+// leaving is also a reason
+const TITLE = document.title;
+document.addEventListener('visibilitychange', () => { if (!started) return; document.title = document.hidden ? 'gary is winning' : TITLE; if (!document.hidden) later(0.6, () => say('LOOK WHO CAME BACK', 'gary won 3 times while you were gone')); });
+
+// the play button is shy
+let dodges = 0, dodgedAt = -1e9;
+const DODGE = ['too slow', 'nope', 'fine. press me'];
+for (const id of ['bFlat', 'bVR']) {
+  const b = $(id), max = baits.play ? 2 : 3;
+  const dodge = e => {
+    if (started || b.disabled || dodges >= max) return;
+    const r = b.getBoundingClientRect(), old = b.dataset.t || b.textContent; b.dataset.t = old; dodges++; if (e.pointerType === 'touch') dodgedAt = performance.now();      // (the rest of this tap does not count)
+    let x = 0, y = 0;
+    for (let i = 0; i < 40; i++) { x = 10 + Math.random() * (innerWidth - r.width - 20); y = 10 + Math.random() * (innerHeight - r.height - 20); if (e.clientX < x - 30 || e.clientX > x + r.width + 30 || e.clientY < y - 30 || e.clientY > y + r.height + 30) break; }
+    b.style.minWidth = b.offsetWidth + 'px'; b.style.position = 'relative'; b.style.zIndex = 5; b.style.left = (parseFloat(b.style.left) || 0) + x - r.left + 'px'; b.style.top = (parseFloat(b.style.top) || 0) + y - r.top + 'px';
+    b.textContent = DODGE[Math.min(dodges - 1 + 3 - max, 2)]; setTimeout(() => { b.textContent = b.dataset.t; }, 1100);
+  };
+  b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') dodge(e); });
+  b.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') dodge(e); });
+  b.addEventListener('click', e => { if (e.detail && performance.now() - dodgedAt < 350) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
 // ---------- main loop ----------
 let drawT = 0, chopWaiting = true;
 function frame(ms) {
@@ -1791,6 +2468,7 @@ function frame(ms) {
     stepSky(dt, headNow);
     stepBugs(dt);
     stepMods(dt);
+    stepRage(dt);
     myShadow.position.set(headNow.x, floorAt(headNow.x, feetY(), headNow.z) + 0.03, headNow.z);
     drawHud(dt, headNow);
   }
@@ -1818,8 +2496,9 @@ function begin() {
   respawn();
   setIt(garys[0], '');
   toast('<b>Notice:</b> game loaded with 0 errors (we stopped counting).');
+  rageBegin();
 }
-function setMode(vr) { if (modOpen) modShow(false); inVR = vr; stickers(); feetOff = vr ? 0.5 : 0; wrist.visible = vr; hands.forEach(h => { h.touching = false; h.grip = false; }); }
+function setMode(vr) { if (modOpen) modShow(false); rageMode(); inVR = vr; stickers(); feetOff = vr ? 0.5 : 0; wrist.visible = vr; hands.forEach(h => { h.touching = false; h.grip = false; }); }
 $('bFlat').onclick = () => { setMode(false); begin(); };
 $('bVR').onclick = async () => {
   try {
@@ -1828,7 +2507,7 @@ $('bVR').onclick = async () => {
     await renderer.xr.setSession(session);
     setMode(true);
     camera.rotation.set(0, 0, 0);
-    session.addEventListener('end', () => { const y = feetY(); setMode(false); rig.position.y = y; resize(); });
+    session.addEventListener('end', () => { const y = feetY(); setMode(false); rig.position.y = y; resize(); toast('<b>gary 4:</b> lol. quit already?'); });
     begin();
   } catch (e) {
     $('vrNote').textContent = 'vr said no: ' + (e && e.message || e);
