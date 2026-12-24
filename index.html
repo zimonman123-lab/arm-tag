@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ARM TAG (real) (free) (no virus)</title>
-<meta name="claude:search" content="ARM TAG is a deliberately terrible, zero-budget arm-swinging tag game that ragebaits you. Box people named Gary trash-talk you, a trophy runs away, the very easy tower cheats, popups have no right answer and a rage meter sees when you get mad. Also 22 bugs made on purpose and a mod menu with 30 useless mods. Huge pixels, Comic Sans, bad beeping music. For VR headsets through WebXR, or keyboard, mouse or touch. A gorilla-style locomotion fan game, joke game, troll game and physics sandbox.">
+<meta name="claude:search" content="ARM TAG is a deliberately terrible, zero-budget arm-swinging tag game that ragebaits you. Box people named Gary trash-talk you, the very easy tower cheats, a rage meter sees when you get mad, and sometimes another universe crashes into this one (an incursion). Also 22 bugs made on purpose and a mod menu with 30 useless mods. Huge pixels, Comic Sans, bad beeping music. For VR headsets through WebXR, or keyboard, mouse or touch. A gorilla-style locomotion fan game and joke game.">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
@@ -66,13 +66,13 @@
 <canvas id="pop" width="300" height="190" role="img" aria-label="a popup (press 1 or 2, it does not matter)"></canvas>
 <div id="menu">
   <h1>ARM TAG</h1>
-  <p><small>(real) (free) (no virus) &mdash; total budget: $0.00 &mdash; NOW WITH BUGS&trade;, A MOD MENU&trade; AND RAGEBAIT&trade;</small></p>
-  <p>its tag. you move with ur arms. everyone else is named gary. dont be IT. there are 22 bugs and a mod menu with 30 mods. none of them help. <b>NEW: the game makes you mad on purpose. try not to get mad.</b> (you will)</p>
+  <p><small>(real) (free) (no virus) &mdash; total budget: $0.00 &mdash; NOW WITH BUGS&trade;, RAGEBAIT&trade; AND A FRICKING INCURSION&trade;</small></p>
+  <p>its tag. you move with ur arms. everyone else is named gary. dont be IT. there are 22 bugs and a mod menu with 30 mods. none of them help. the game makes you mad on purpose. <b>NEW: sometimes another universe crashes into this one.</b> (you can not stop it)</p>
   <button id="bVR" disabled>checking for vr...</button>
   <button id="bFlat">PLAY ON BORING FLAT SCREEN</button>
   <p id="vrNote"></p>
-  <p><b>VR:</b> ur arms are long now so they reach the floor. slap the floor and push to move. touch a gary to tag him, hit him hard to make him fall over. hold grip or trigger to grab balls and crates and throw them. squeeze both empty hands for a second to flop over on purpose. in the lake, paddle with ur hands to swim. press A, B, X or Y for the <b>mod menu</b>, then poke it with ur other hand. buttons and popups: just touch them.<br>
-     <b>flat screen:</b> WASD + mouse, SHIFT = sprint (you get tired), SPACE = jmup, or climb up a ledge if you face one. CLICK = shove (and press things), R = flop over, V = watch your ragdoll from behind, M = make the music stop, B = make a bug happen, <b>N = mod menu</b>, 1 and 2 = answer popups (wrong). in the lake you swim. phone: drag to look, buttons in the corner.</p>
+  <p><b>VR:</b> ur arms are long now so they reach the floor. slap the floor and push to move. touch a gary to tag him, hit him hard to make him fall over. hold grip or trigger to grab balls and crates and throw them. squeeze both empty hands for a second to flop over on purpose. in the lake, paddle with ur hands to swim. press A, B, X or Y for the <b>mod menu</b>, then poke it with ur other hand. buttons and popups: just touch them. (there is a button that ends the universe)<br>
+     <b>flat screen:</b> WASD + mouse, SHIFT = sprint (you get tired), SPACE = jmup, or climb up a ledge if you face one. CLICK = shove (and press things), R = flop over, V = watch your ragdoll from behind, M = make the music stop, B = make a bug happen, <b>I = make an incursion happen</b>, <b>N = mod menu</b>, 1 and 2 = answer popups (wrong). in the lake you swim. phone: drag to look, buttons in the corner.</p>
   <p><small>graphics by: nobody &bull; music by: also nobody &bull; physics by: a guy who read half a wikipedia page &bull; QA by: you, right now</small></p>
 </div>
 
@@ -85,7 +85,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- toasts (the error message budget was unlimited) ----------
 let allGary = false;            // LANGUAGE in the mod menu
-const tr = s => allGary ? s.replace(/<[^>]*>|[a-z']+/gi, m => m[0] === '<' ? m : /[a-z]/.test(m) ? 'gary' : 'GARY') : s;
+let greg = false, swapped = false, sunSize = 1;      // other universes (see INCURSION)
+const gregs = s => greg ? s.replace(/gary/gi, m => m === 'gary' ? 'greg' : m === 'GARY' ? 'GREG' : 'Greg') : s;
+const tr = s => gregs(allGary ? s.replace(/<[^>]*>|[a-z']+/gi, m => m[0] === '<' ? m : /[a-z]/.test(m) ? 'gary' : 'GARY') : s);
 function toast(html) {
   const d = document.createElement('div');
   d.className = 'toast';
@@ -248,10 +250,10 @@ function finishWorld() {
 
 // ground: four slabs around a hole, because the lake is a real hole with real water in it now
 const LAKE = [-50, -60], LAKE_H = 22, LAKE_D = 2.4, WATER_Y = -0.15;
-const groundTexs = [], grassArt = word => tex(64, 64, (g, w, h) => {
-  g.fillStyle = '#19c219'; g.fillRect(0, 0, w, h);
-  scribble(g, w, h, '#0a7a0a', 30);
-  g.fillStyle = '#063'; g.font = '11px Comic Sans MS, cursive'; g.fillText(word, 14, 36);
+const groundTexs = [], grassArt = (word, a, b, c) => tex(64, 64, (g, w, h) => {
+  g.fillStyle = a || '#19c219'; g.fillRect(0, 0, w, h);
+  scribble(g, w, h, b || '#0a7a0a', 30);
+  g.fillStyle = c || '#063'; g.font = '11px Comic Sans MS, cursive'; g.fillText(word, 14, 36);
 });
 const grassTex = grassArt('grass');
 grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
@@ -327,7 +329,7 @@ for (let i = 0; i < 16; i++) box(Math.sin(i) * 3, 0.8 + i * 1.0, 50 + i * 2.6, 2
 box(0, 0, -MAP - 1, MAP * 2 + 4, 5, 2, M.edge); box(0, 0, MAP + 1, MAP * 2 + 4, 5, 2, M.edge);
 box(-MAP - 1, 0, 0, 2, 5, MAP * 2 + 4, M.edge); box(MAP + 1, 0, 0, 2, 5, MAP * 2 + 4, M.edge);
 // ---------- bait. do not touch any of this (you will) ----------
-const BUTTON = [-3, -3.6], CUP = [4.6, -2.2], REPORT = [-6.3, 4.4], LOOT = [5.9, 1.2], TW = [7.2, -9], LEAD = [-8.1, -5.8];
+const BUTTON = [-3, -3.6], CUP = [4.6, -2.2], REPORT = [-6.3, 4.4], LOOT = [5.9, 1.2], TW = [7.2, -9], LEAD = [-8.1, -5.8], INC = [2.2, -5.2];
 const PORTALS = [[10.6, 4, -1, 0], [-113.6, -18.5, 1, 0], [108.5, 107.4, -1, 0], [112, -37, -1, 0], [-20, 112, 0, -1]];     // x, z, and which way the front is
 const SECRET = [[-10.8, -7.6], [-23.3, -11], [-34.1, -11], [-44.9, -11], [-56.7, -11], [-66.5, -9.5], [-77.3, -11], [-88.1, -11], [-98.9, -13], [-109.7, -11]];
 const POWER = [[17, -10], [-15, -14], [5, 21], [-19, 10]];
@@ -339,6 +341,7 @@ for (const [x, z, nx] of PORTALS) {
 }
 for (const [x, z] of SECRET) box(x, 0, z, 0.14, 1.2, 0.14, M.trunk, false);
 box(LEAD[0] - 0.12, 0, LEAD[1] - 0.12, 0.2, 1.1, 0.2, M.trunk, false);
+M.greg = mat(label('greg', '#fa0', '#000')); M.gregHead = mat(faceTex('#fa0')); box(INC[0], 0, INC[1], 0.7, 0.8, 0.7, M.edge);
 finishWorld();
 
 // clouds (one batch, slides sideways forever)
@@ -1206,13 +1209,13 @@ function shove(head) {
 }
 
 // ---------- sky: the sun goes around now, and there is wind ----------
-const DAY = new THREE.Color(0x3b6cff), NIGHT = new THREE.Color(0x05061a), DUSK = new THREE.Color(0xff7a3d), GREY = new THREE.Color(0x778088), sky = new THREE.Color();
+const DAY = new THREE.Color(0x3b6cff), NIGHT = new THREE.Color(0x05061a), DUSK = new THREE.Color(0xff7a3d), GREY = new THREE.Color(0x778088), LAWN = new THREE.Color(0x19c219), sky = new THREE.Color();
 let windT = 0;
 function stepSky(dt, head) {
   dayT = (dayT + dt / 240) % 1;
   const a = dayT * Math.PI * 2, s = Math.sin(a), day = clamp((s + 0.15) / 0.4, 0, 1);
   dir.set(Math.cos(a), s, 0.35).normalize();
-  sky.copy(NIGHT).lerp(DAY, day);
+  sky.copy(NIGHT).lerp(swapped ? LAWN : DAY, day);
   sky.lerp(DUSK, clamp(1 - Math.abs(s) * 4, 0, 1) * 0.6);
   if (raining) sky.lerp(GREY, 0.6 * day + 0.1);
   if (ko > 0) sky.setRGB(0, 0, 0);
@@ -1271,16 +1274,16 @@ function drawHud(dt, head) {
   const youIt = it === 'you';
   const ip = youIt ? null : (it.rag > 0 ? it.p[2] : it.group.position);
   const far = youIt ? '' : ' (' + Math.round(Math.hypot(ip.x - head.x, ip.z - head.z)) + 'm away)';
-  const line = itUndefined ? 'undefined is it. RUN??' : youIt ? 'YOU ARE IT!!! go tag a gary' : it.name.toUpperCase() + ' is it. RUN';
+  const end = inc && inc.hit < 0 ? 'UNIVERSE ENDS IN ' + Math.max(1, Math.ceil(INC_END - inc.t)) + 's' : '', line = end || itUndefined ? end || 'undefined is it. RUN??' : youIt ? 'YOU ARE IT!!! go tag a gary' : it.name.toUpperCase() + ' is it. RUN';
   const hr = Math.floor((dayT * 24 + 6) % 24), gone = fakeWipe > 0, bestN = gone ? 0 : Math.floor(Math.max(best, survive)), bugsN = gone ? 0 : bugCount(), tagged = gone ? 0 : modOn.tags ? tagsMade + garys.length + ' (price)' : tagsMade;
   $('hud').textContent = tr('FPS: ' + ['20', '20', '20', '-4', 'NaN', 'yes'][Math.floor(Math.random() * 6)] + (modOn.hd ? ' (HD)' : '') + '\nbugs: ' + bugsN + '/' + bugList().length + (bug ? ' (one is happening)' : '') + '\nyou got baited: ' + baitCount() + '/' + baitAll.length + '\nRAGE:   ' + bar(rage) + ' ' + mood() + '\nBUDGET: ' + (modOn.money ? '$999999999 (there is no shop)' : '$0.00 (we are in debt)') + '\nhelth:  ' + (modOn.god ? '||||||||||||||||||| GOD' : bar(hp / 100) + ' ' + Math.round(hp)) + '\nstamna: ' + bar(stam) + (winded ? ' (wheezing)' : '') +
-    '\ntime: ' + hr + ':00' + (raining ? ' (raining)' : '') + '  wind: ' + wind.length().toFixed(0) + ' m/s' +
+    '\ntime: ' + hr + ':00' + (raining ? ' (raining)' : '') + '  wind: ' + wind.length().toFixed(0) + ' m/s' + (universe ? '  universe: ' + (universe + 1) : '') +
     '\nnot it for: ' + Math.floor(survive) + 's   best: ' + bestN + 's\nwinning: ' + winText() + '   garys tagged: ' + tagged + (modOn.speed ? '\nspeed: x1.00001' : '') + (modCount() ? '\nmods on: ' + modCount() + ' (useful: 0)' : ''));
-  $('status').textContent = tr(ko > 0 ? 'you are unconscious' : line + far);
-  $('status').style.color = youIt ? '#f22' : '#0f0';
+  $('status').textContent = tr(ko > 0 ? 'you are unconscious' : line + (end ? '' : far));
+  $('status').style.color = youIt || end ? '#f22' : '#0f0';
   const g = boardCanvas.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128);
-  g.fillStyle = youIt ? '#f00' : '#00a'; g.font = 'bold 20px Comic Sans MS, cursive'; g.textAlign = 'center';
+  g.fillStyle = youIt || end ? '#f00' : '#00a'; g.font = 'bold 20px Comic Sans MS, cursive'; g.textAlign = 'center';
   g.fillText(tr(line), 128, 24, 244);
   g.fillStyle = '#000'; g.font = '15px Comic Sans MS, cursive';
   g.fillText(tr(youIt ? 'slap one. any of them' : 'he is' + far.replace(/[()]/g, '')), 128, 43, 244);
@@ -1337,9 +1340,9 @@ function stepMusic(dt) {
   musicT -= dt;
   if (stuckNote) { if (musicT <= 0) { musicT = 0.13; beep(stuckNote, 0.09, 'square', 0.02); } return; }
   if (!musicOn || ko > 0 || musicT > 0) return;
-  musicT = 0.24 + Math.random() * 0.05;          // the drummer is also nobody
+  musicT = (inc ? 0.15 : 0.24) + Math.random() * 0.05;          // the drummer is also nobody
   const n = TUNE[musicI++ % TUNE.length];
-  if (n) beep(n * (0.97 + Math.random() * 0.06), 0.16, 'square', 0.014);
+  if (n) beep(n * (inc ? 0.5 : 1) * (0.97 + Math.random() * 0.06), 0.16, 'square', 0.014);
 }
 function toggleMusic() { musicOn = !musicOn; toast(musicOn ? '<b>Notice:</b> music is back. sorry.' : '<b>Notice:</b> music off. good choice.'); }
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleMusic(); });
@@ -1395,7 +1398,7 @@ const BUGS = {
   trails: { t: 7, start() { trails = true; }, end() { trails = false; } },
   tilt: { t: 8, end() {} },
   sun: { t: 10, start() { camera.getWorldDirection(tmp); tmp.y = 0; tmp.normalize(); sunSpot.copy(headNow).addScaledVector(tmp, 24); sunFall = 40; },
-    step(dt) { sunFall = Math.max(5, sunFall - dt * 30); sun.position.set(sunSpot.x, sunFall, sunSpot.z); sun.scale.setScalar(0.3); sun.lookAt(headNow); }, end() { sun.scale.setScalar(1); } },
+    step(dt) { sunFall = Math.max(5, sunFall - dt * 30); sun.position.set(sunSpot.x, sunFall, sunSpot.z); sun.scale.setScalar(0.3); sun.lookAt(headNow); }, end() { sun.scale.setScalar(sunSize); } },
   hands: { t: 9, start() { hands.forEach((h, i) => h.mesh.scale.setScalar(inVR ? 3 : i ? 5 : 1.8)); }, end() { hands.forEach(h => h.mesh.scale.setScalar(1)); } },
   clones: { t: 8, start() { cloneT = 0; }, step(dt) { cloneT -= dt; if (cloneT > 0) return; cloneT = 0.45;
       for (const g of garys) if (g.rag <= 0 && clones.length < (inVR ? 16 : 60) && g.group.position.distanceTo(headNow) < 35) { const c = g.group.clone(); scene.add(c); clones.push(c); } },
@@ -1449,17 +1452,18 @@ const mv = new V3(), mv2 = new V3(), tip = new V3();
 // signs that have to be translated when the language is set to gary
 const engMaps = realMaps.slice(), langEls = ['watermark', 'ad', 'bMusic', 'bBug', 'bMods', 'bFlop', 'bShove', 'bRun', 'bWalk', 'bJump'].map(id => [$(id), $(id).innerHTML]), modSigns = [];
 let garyMaps = null, garyGrass = null;
-function signMap(s) { const t = label(allGary ? 'gary' : s.text, s.bg, s.fg); if (s.zoom) { t.repeat.set(0.7, 0.34); t.offset.set(0.15, 0.32); } return t; }
+const skyGrass = once(() => grassArt('sky', '#3b6cff', '#2447b8', '#fff'));
+function signMap(s) { const t = label(gregs(allGary ? 'gary' : s.text), s.bg, s.fg); if (s.zoom) { t.repeat.set(0.7, 0.34); t.offset.set(0.15, 0.32); } return t; }
 function sign(text, bg, fg, zoom, extra) { const s = { text, bg, fg, zoom }; s.m = flat(signMap(s), 0xffffff, extra); modSigns.push(s); return s.m; }
+function turf() { groundTexs.forEach(t => { t.image = (allGary ? garyGrass : swapped ? skyGrass() : grassTex).image; t.needsUpdate = true; }); }
 function setLang(on) {
   allGary = on;
   langEls.forEach(([el, html]) => { el.innerHTML = tr(html); });
-  garyMaps = garyMaps || engMaps.map(t => t.lab ? label('gary', t.lab[1], t.lab[2]) : t);
-  garyGrass = garyGrass || grassArt('gary');
+  if (on && !garyMaps) { garyMaps = engMaps.map(t => t.lab ? label('gary', t.lab[1], t.lab[2]) : t); garyGrass = grassArt('gary'); }
   shuffled.forEach((m, i) => { realMaps[i] = (on ? garyMaps : engMaps)[i]; if (bug !== 'textures') m.map = realMaps[i]; });
   water.material.map = (on ? garyMaps : engMaps)[shuffled.indexOf(M.water)];
-  modSigns.forEach(s => { s.m.map = signMap(s); });
-  groundTexs.forEach(t => { t.image = (on ? garyGrass : grassTex).image; t.needsUpdate = true; });
+  modSigns.forEach(s => { s.m.map.dispose(); s.m.map = signMap(s); });
+  turf();
   baitSigns.forEach(b => b.draw()); drawPop();
   hudTimer = 0;
 }
@@ -1790,7 +1794,7 @@ const BAITS = {
   slide: 'the step moved', step: 'the step was not real', shoved: 'gary was also using the tower', top: 'the prize was gravity',
   near: 'he was not touching you', hug: 'it was not a free hug', arm: 'his arms are longer than yours', snipe: 'one second before your record',
   camp: 'it rained gary', win: 'the win bar does not go to 100%', wipe: 'your save file was fine', ad: 'you tried to skip an ad', quiz: 'every answer was wrong',
-  rock: 'a rock beat your record', photo: 'you are the worst player of the day', calm: 'you got mad at a game with 5 colors',
+  rock: 'a rock beat your record', photo: 'you are the worst player of the day', calm: 'you got mad at a game with 5 colors', universe: 'you picked a universe. it did not matter',
 };
 const SAY_TAG = ['SKILL ISSUE', 'TOO EASY', 'L', 'GET GOOD', 'WOW. SO BAD', 'SIT DOWN', 'THAT WAS SAD', 'NICE TRY (NO)', 'UNLUCKY (JUST BAD)'];
 const SAY_FALL = ['OH NO. ANYWAY', 'BACK TO THE START', 'THE FLOOR MISSED YOU', 'IT SAYS EASY', 'THAT LOOKED EXPENSIVE', 'SO CLOSE (NO)'];
@@ -1830,7 +1834,7 @@ const sad = () => tune([[330, 0.25], [300, 0.25], [280, 0.25], [230, 0.8]], 0.1)
 function voice(t) {
   try {
     const s = window.speechSynthesis; if (!s || !musicOn || document.hidden || s.speaking || allGary) return;
-    const u = new SpeechSynthesisUtterance(t.toLowerCase()); u.lang = 'en-US'; u.rate = 1.1; u.pitch = 0.3 + Math.random() * 1.5; u.volume = 0.6; s.speak(u);
+    const u = new SpeechSynthesisUtterance(tr(t).toLowerCase()); u.lang = 'en-US'; u.rate = 1.1; u.pitch = 0.3 + Math.random() * 1.5; u.volume = 0.6; s.speak(u);
   } catch (e) {}
 }
 
@@ -2340,7 +2344,7 @@ function stepSigns(dt) {
   if ((signT -= dt) > 0) return; signT = 0.15;
   const far = scene.fog.far + 8; let best = null, top = 0.9;
   for (const m of still) m.visible = !m.hide && (m === stepsM ? prize : m).position.distanceTo(headNow) < far;
-  if (!inVR && ko <= 0 && me.rag <= 0) { camera.getWorldDirection(r1); for (const s of baitSigns) if (!s.m.hide) { r2.copy(s.m.position).sub(headNow); const d = r2.length() || 1, k = r1.dot(r2) / d; if (d < 8.5 && k > top) { top = k; best = s; } } }
+  if (!inVR && ko <= 0 && me.rag <= 0 && sayT <= 0) { camera.getWorldDirection(r1); for (const s of baitSigns) if (!s.m.hide) { r2.copy(s.m.position).sub(headNow); const d = r2.length() || 1, k = r1.dot(r2) / d; if (d < 8.5 && k > top) { top = k; best = s; } } }
   const u = best && uses.find(q => q.sign === best), text = !best ? '' : best.text.replace(/\n/g, ' / ') + (u ? lastPointer === 'touch' ? ' (SHOVE it)' : ' (click it)' : '');
   if (text !== subNow) { subNow = text; const e = $('sub'); e.textContent = tr(text); e.style.display = text ? 'block' : 'none'; }
 }
@@ -2369,9 +2373,10 @@ function stepRage(dt) {
   if (photos && !photoSeen && ok && seenBy(shame.position) && shame.position.distanceTo(headNow) < 8) { photoSeen = 1; say('WORST PLAYER OF THE DAY', 'congratulations'); tada(); baited('photo'); }
   // almost winning
   if (ok && it !== 'you') winP += dt * winRate * (winP < 90 ? 2.2 : winP < 99 ? 0.6 : (99.995 - winP) * 0.25);
-  if (winP > 99.9 && ok && sayT <= 0) { winP = 3; say('YOU ARE WINN', '99.99%', 1.7); tada(); later(1.9, () => { say('NEVER MIND', 'gary was at 100% the whole time', 3); sad(); baited('win'); }); }
+  if (winP > 99.9 && ok && sayT <= 0 && !inc) { winP = 3; say('YOU ARE WINN', '99.99%', 1.7); tada(); later(1.9, () => { say('NEVER MIND', 'gary was at 100% the whole time', 3); sad(); baited('win'); }); }
+  stepInc(dt, ok);
   if (!ok) return;
-  if (it !== 'you' && tagCooldown <= 0) {
+  if (it !== 'you' && tagCooldown <= 0 && !inc) {
     const d = it.group.position.distanceTo(headNow);
     if (snipeOk && best >= 12 && survive > best - 1.2 && survive < best && onGround()) goSnipe();
     else if (armCd <= 0 && it.rag <= 0 && !it.act && d > 2.6 && d < 8 && onGround()) { armCd = 60 + Math.random() * 50; goArm(it); }
@@ -2384,16 +2389,178 @@ function stepRage(dt) {
   if (vel.lengthSq() > 0.3 || headNow.distanceTo(stillP) > 0.6) { stillP.copy(headNow); stillT = 0; } else stillT += dt;
   if (chatWait <= 0) {
     chatWait = 7 + Math.random() * 7;
-    speak(nearest(60, g => !g.act), pick(rage > 0.7 && Math.random() < 0.5 ? GARY_MAD : subm > 0.4 ? GARY_WET : feetY() > 3 ? GARY_HIGH : stillT > 9 ? GARY_STILL : it === 'you' && Math.random() < 0.7 ? GARY_IT : GARY_IDLE));
+    speak(nearest(60, g => !g.act), inc && inc.hit < 0 ? doomLine() : pick(rage > 0.7 && Math.random() < 0.5 ? GARY_MAD : subm > 0.4 ? GARY_WET : feetY() > 3 ? GARY_HIGH : stillT > 9 ? GARY_STILL : it === 'you' && Math.random() < 0.7 ? GARY_IT : GARY_IDLE));
   }
-  baitWait -= dt; if (baitWait <= 0 && noPop() && sayT <= 0) baitWait = nextBait() ? 15 + Math.random() * 9 : 3;
+  if (!inc) baitWait -= dt; if (baitWait <= 0 && !inc && noPop() && sayT <= 0) baitWait = nextBait() ? 15 + Math.random() * 9 : 3;
 }
+// ---------- A FRICKING INCURSION: another universe crashes into this one. it was on sale ----------
+const RED_SKY = new THREE.Color(0xd01818), TWIN = 1.7, TWIN_H = 1.9 * TWIN, INC_END = 45;
+let inc = null, incWait = 80, incRed = 0, wantInc = false, universe = 0, crashes = 0;
+const DOOM = ['is that a planet', 'who ordered a planet', 'thats my house up there', 'i can see me. i look good', 'this is ur fault', 'the sky has trees in it', 'its fine its just the sky', 'can u tag a planet', 'i left my oven on in that one', 'dont wave back', 'do planets have insurance', 'it was like this when i got here'];
+let doomN = Math.floor(Math.random() * 12); const doomLine = () => DOOM[doomN++ % DOOM.length];
+
+// what is different in the other ones. it is always one thing
+const loud = (text, bg) => Object.assign(tex(40, 40, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; g.font = 'bold 17px Arial, sans-serif'; g.textAlign = 'center'; g.fillText(text, w / 2, h / 2 + 5, w - 2); }), { minFilter: THREE.LinearFilter });      // no scribbles, so you can read it
+const gregShirt = once(() => loud('greg', '#fff')), shirts = t => garys.forEach(g => { g.bodyM.map = t; g.bodyM.needsUpdate = true; });
+const kevin = once(() => loud('kevin', '#ff0')), sunFace = sun.material.map;
+const heads = k => garys.forEach(g => { g.inner.children[0].scale.setScalar(k); g.ragHead.scale.setScalar(k); });
+const UNIVERSES = [
+  { s: 'you are home. nobody noticed you were gone' },
+  { s: 'it is exactly the same. but everybody is named greg', on() { greg = true; shirts(gregShirt()); setLang(allGary); }, off() { greg = false; shirts(null); setLang(allGary); } },
+  { s: 'somebody put the sky on the floor', on() { swapped = true; turf(); }, off() { swapped = false; turf(); } },
+  { s: 'the garys here have big heads. they win a lot', on() { heads(2.3); }, off() { heads(1); } },
+  { s: 'the sun is named kevin. he stands too close', on() { sun.material.map = kevin(); sun.scale.setScalar(sunSize = 4); }, off() { sun.material.map = sunFace; sun.scale.setScalar(sunSize = 1); } },
+  { s: 'in this one you are good at the game', then() { say('JK', 'we checked. you lose in all of them', 3.4); haha(); } },
+];
+function nextUniverse() {
+  const a = UNIVERSES[universe]; universe = (universe + 1) % UNIVERSES.length; const b = UNIVERSES[universe];
+  if (a.off) a.off(); if (b.on) b.on(); hudTimer = 0;
+  say('UNIVERSE ' + (universe + 1), b.s, 4.8); tada(); if (b.then) later(5, b.then);
+}
+
+// earth 2. it has a face and you know that face
+const planet = once(() => {
+  const m = new THREE.Mesh(unitBox, flat(tex(128, 128, g => {
+    g.fillStyle = '#26f'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#2c2';
+    for (const r of [[0, 8, 44, 24], [12, 28, 22, 40], [70, 0, 58, 20], [92, 18, 30, 50], [0, 96, 40, 32], [70, 92, 58, 20]]) g.fillRect(...r);
+    g.fillStyle = '#000'; g.fillRect(26, 34, 22, 22); g.fillRect(80, 30, 18, 30); g.fillRect(32, 80, 64, 8); g.fillRect(88, 68, 8, 12);
+    g.fillStyle = '#fff'; g.font = 'bold 24px Comic Sans MS, cursive'; g.textAlign = 'center'; g.fillText('earth 2', 64, 118);
+  }), 0xffffff, { fog: false, transparent: true }));
+  m.visible = false; scene.add(m); return m;
+});
+// the bottom of the other universe. (their floor is your ceiling)
+const land = once(() => {
+  const G = new THREE.Group(), R = Math.random, trunk = [], leaf = [], rock = [], house = [], roof = [], body = [], head = [];
+  const at = (a, b) => { const w = R() * 6.3, d = a + R() * (b - a); return [Math.cos(w) * d, Math.sin(w) * d]; };
+  for (let i = 0; i < 80; i++) { const [x, z] = at(17, 88), h = 2.4 + R() * 4, t = 0.6 + R() * 0.7, l = 1.2 + R() * 1.4; trunk.push([x, h / 2, z, t, h, t]); leaf.push([x, h + l / 2, z, t * 3, l, t * 3]); }
+  for (let i = 0; i < 26; i++) { const [x, z] = at(16, 80), h = 0.4 + R() * 1.6; rock.push([x, h / 2, z, 0.8 + R() * 3, h, 0.8 + R() * 3]); }
+  for (let i = 0; i < 8; i++) { const [x, z] = at(24, 78), h = 3 + R() * 3; house.push([x, h / 2, z, 8, h, 8]); roof.push([x, h + 0.25, z, 9, 0.5, 9]); }
+  for (let i = 0; i < 12; i++) { const [x, z] = at(4, 20); body.push([x, 0.8, z, 0.5, 0.62, 0.3], [x, 1.05, z, 2.1, 0.14, 0.14], [x - 0.15, 0.25, z, 0.16, 0.5, 0.16], [x + 0.15, 0.25, z, 0.16, 0.5, 0.16]); head.push([x, 1.42, z, 0.4, 0.4, 0.4]); }
+  const t = grassArt('grass 2', '#b5f', '#719', '#fff'), floor = new THREE.Mesh(unitBox, mat(t)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(62, 62);
+  floor.scale.set(180, 2, 180); floor.position.y = -1; G.add(floor);
+  for (const [l, m] of [[trunk, M.trunk], [leaf, M.leaf], [rock, M.rock], [house, M.house], [roof, M.roof]]) G.add(boxes(l, m));
+  G.people = [boxes(body, M.greg), boxes(head, M.gregHead)]; G.add(...G.people);
+  const b = new THREE.Mesh(unitBox, sign('greg is it', '#fff', '#00a')); b.scale.set(9, 4.5, 0.1); b.position.set(0, 4, -24); G.add(b);
+  G.rotation.z = Math.PI; G.visible = false; scene.add(G); return G;
+});
+// there is one of you up there too. taller. with a crown
+const better = { name: 'better you', rag: 0, group: { position: new V3() } };
+const twin = once(() => {
+  const G = new THREE.Group(), no = { fog: false }, h = new THREE.Mesh(unitBox, flat(faceTex('#ffcc99'), 0xffffff, no)); h.scale.setScalar(0.5); h.position.y = 1.42;
+  G.add(h, boxes([[0, 0.8, 0, 0.5, 0.62, 0.3], [-0.36, 1.3, 0, 0.13, 0.95, 0.13], [0.36, 1.3, 0, 0.13, 0.95, 0.13], [-0.15, 0.25, 0, 0.16, 0.5, 0.16], [0.15, 0.25, 0, 0.16, 0.5, 0.16]], flat(null, 0x3355cc, no)),
+    boxes([[0, 1.71, 0, 0.4, 0.08, 0.4], [-0.15, 1.79, 0, 0.09, 0.1, 0.34], [0, 1.82, 0, 0.09, 0.16, 0.34], [0.15, 1.79, 0, 0.09, 0.1, 0.34]], flat(null, 0xffd700, no)));
+  G.scale.setScalar(TWIN); G.rotation.z = Math.PI; G.visible = false; scene.add(G); return G;
+});
+
+function askUniverse() {
+  if (!inc || inc.hit >= 0 || inc.t > 19) return;
+  if (!noPop()) { later(1, askUniverse); return; }
+  popShow({ title: 'multiverse.exe', text: 'there is only room for 1 universe. which one do we keep?', btns: two('THIS ONE' + keyHint(1), 'THAT ONE' + keyHint(2), i => { popHide(); say(...(i ? ['RUDE', 'everybody here heard that'] : ['OK', 'we asked gary. he picked the other one'])); sad(); baited('universe'); }),
+    tick() { if (this.age > 9) { popHide(); say('TOO LATE', 'we flipped a coin. it fell up'); sad(); baited('universe'); } } });
+}
+function fallOut() {
+  const far = g => g.group.position.distanceTo(headNow), l = garys.filter(g => !g.wrong && it !== g && !g.act && g.rag <= 0).sort((a, b) => far(b) - far(a)).slice(0, 3);
+  say('SOMEBODY FELL OUT', 'they are your problem now', 3);
+  l.forEach((g, i) => later(0.3 + i * 0.7, () => {
+    if (!inc || inc.hit >= 0 || it === g || g.act || g.rag > 0 || !freeSpot(r3, 4 + i)) return;
+    g.group.position.set(r3.x, Math.min(inc.y - 3, headNow.y + 24), r3.z); ragdoll(g, new V3(0, -4, 0)); speak(g, ['wrong universe', 'hi. is this earth 1', 'do u have wifi here'][i]);
+  }));
+}
+const stare = (g, p) => { p.y = 0; g.inner.children[0].rotation.x = -0.7; };
+function lookUp() {
+  for (const g of garys) if (g.rag <= 0) { cut(g, true); direct(g, 12, stare, g => { g.inner.children[0].rotation.x = 0; }, true); }
+  speak(nearest(60), 'uh oh');
+}
+const SHOW = [
+  [0, () => { say('A FRICKING INCURSION', 'another universe is about to hit this one', 4.4); }],
+  [4.6, () => toast('<b>Notice:</b> the clouds left. they know something.')],
+  [5.6, () => speak(nearest(60), doomLine())],
+  [8.5, askUniverse],
+  [21, () => say('LOOK UP', 'that is you. but better', 3.4)],
+  [24.6, () => speak(better, 'oh no. its me but bad')],
+  [27, fallOut],
+  [32.5, () => say('GRAVITY IS CONFUSED', 'jump now. trust us', 3.2)],
+  [36.4, () => speak(better, 'dont touch me')],
+  [39.4, lookUp],
+  ...[5, 4, 3, 2, 1].map((n, i) => [40 + i, () => { say(String(n), '', 0.95); beep(880, 0.12); }]),
+  [INC_END, () => say('1', '(dramatic pause)', 1.9)],
+  [47, () => tune([[1300, 0.12], [1150, 0.12], [1000, 0.12], [850, 0.12], [700, 0.12], [550, 0.12]], 0.05)],
+];
+const AFTER = [
+  [0.8, () => { speak(better, 'ow'); tune([[260, 0.07], [330, 0.07], [420, 0.07], [540, 0.07], [690, 0.07], [880, 0.07], [1120, 0.16]], 0.09); }],
+  [3.4, () => say('THAT WAS IT', 'we could not afford an explosion', 3)],
+  [6.8, nextUniverse],
+  [7, () => { toast('<b>Notice:</b> you survived ' + crashes + ' incursion' + (crashes > 1 ? 's' : '') + '. so did everybody else.'); endInc(); }],
+];
+function startInc() {
+  if (inc || ko > 0) return;
+  endBug(); if (pop) popHide(); aheadFlat(r1); hudTimer = 0; [planet, land, twin].forEach(f => f());
+  inc = { t: 0, i: 0, fx: r1.x, fz: r1.z, ax: r1.x, az: r1.z, x: headNow.x, z: headNow.z, base: headNow.y, y: 999, gap: 200, hit: -1, beat: 0 };
+}
+function endInc() {
+  inc = null; incWait = 190 + Math.random() * 120; hudTimer = 0; [planet, land, twin].forEach(f => { f().visible = false; });
+  if (bug !== 'moon') grav = 1; if (bug !== 'float') { propGrav = 1; wakeProps(); }
+}
+function stopInc() { wantInc = false; if (!inc) return; garys.forEach(g => { if (g.act && g.act.step === stare) cut(g, true); }); endInc(); incRed = 0; clouds.position.y = 0; }      // you put the headset on (or took it off) in the middle of it
+function bonk(early) {
+  const wait = Math.max(1, Math.ceil(INC_END - inc.t)); inc.base = headNow.y; inc.gap = TWIN_H + (inVR && me.rag <= 0 ? 0.95 : 0.45); inc.hit = 0; inc.i = 0; hudTimer = 0; crashes++; if (pop) popHide();
+  if (bug !== 'moon') grav = 1; if (bug !== 'float') propGrav = 1; wakeProps();
+  beep(520, 0.09, 'square', 0.14); beep(520, 0.09, 'square', 0.1); poof(aheadFlat(r1).multiplyScalar(1.6).add(headNow).setY(headNow.y + 0.7));      // this is the explosion
+  say('BONK', early ? 'you could not wait ' + wait + ' second' + (wait > 1 ? 's' : '') : 'you hit your head on yourself', 3);
+  garys.forEach(g => { if (g.act && g.act.step === stare) cut(g, true); });
+  garys.filter(g => g.rag <= 0).sort((a, b) => a.group.position.distanceTo(headNow) - b.group.position.distanceTo(headNow)).slice(0, 6).forEach(g => ragdoll(g, new V3(Math.random() * 4 - 2, 4, Math.random() * 4 - 2)));
+  if (me.rag <= 0 && ko <= 0) { hp = Math.max(hp, 45); ragdollMe(new V3(0, -1.5, 0)); hurt(6, 'hit by a universe'); }
+}
+function stepInc(dt, ok) {
+  if (!inc) {
+    if (ok) incWait -= dt;
+    if (ok && (wantInc || incWait <= 0 && noPop() && sayT <= 0 && !garys.some(g => g.act))) { wantInc = false; startInc(); }
+  }
+  if (inc) {
+    const crashed = inc.hit >= 0, list = crashed ? AFTER : SHOW; inc.t += dt; if (crashed) inc.hit += dt;
+    if (inc.i < list.length && (crashed ? inc.hit : inc.t) >= list[inc.i][0]) { list[inc.i++][1](); if (!inc) return; }
+    // nothing else happens at the same time. the garys panic
+    if (!bug) bugWait = Math.max(bugWait, 4); armCd = Math.max(armCd, 6); campT = Math.min(campT, 0); chatWait = Math.min(chatWait, 5);
+    const t = inc.t;
+    if (t < 9 && (inc.beat -= dt) <= 0) { inc.beat = 0.85; inc.flip = !inc.flip; beep(inc.flip ? 640 : 460, 0.6, 'square', 0.05); }
+    // how far their floor is from your head
+    if (inc.hit < 0) {
+      inc.gap = t < 15 ? 200 : t < 17 ? 62 - 6 * (t - 15) : t < 40 ? 50 - 36 * (t - 17) / 23 : t < 47 ? 14 - 4 * (t - 40) / 7 : Math.max(TWIN_H, 10 - 6.5 * (t - 47) * (t - 47));
+      if (t < 44 && me.rag <= 0 && (grounded || subm > 0 || hands.some(h => h.touching))) inc.base += (headNow.y - inc.base) * Math.min(1, dt * 1.5);
+      const dx = inc.x - headNow.x, dz = inc.z - headNow.z, d = Math.hypot(dx, dz); if (t < 15 || d > 35) { const k = t < 15 ? 0 : 35 / d; inc.x = headNow.x + dx * k; inc.z = headNow.z + dz * k; }      // you can not run away from it. it is on a leash
+      // everything gets lighter
+      if (t > 32) { if (bug !== 'moon') grav = Math.max(0.3, 1 - (t - 32) * 0.3); safeFall = true; }
+      if (t > 34 && bug !== 'float') { if (propGrav !== -0.008) { propGrav = -0.008; wakeProps(); } }
+    } else inc.gap += dt * (4 + 14 * inc.hit);
+    inc.y = inc.base + inc.gap;
+    if (inc.hit < 0 && t > 15 && (headNow.y + 0.4 >= inc.y - TWIN_H || t > 48.4)) { bonk(t < INC_END); inc.y = inc.base + inc.gap; }
+    const L = land(), T = twin(), P = planet(), hop = Math.abs(Math.sin(t * 5)) * 0.25;
+    L.visible = T.visible = inc.gap < 63 && t >= 15; L.position.set(inc.x, inc.y, inc.z); for (const m of L.people) m.position.y = Math.abs(Math.sin(t * 7)) * 0.2;
+    aheadFlat(r1); const f = Math.min(1, dt * 1.5), over = inc.y - headNow.y, size = clamp(over * 0.2, TWIN, 8), lead = Math.min(30, 0.9 * Math.max(0, over - TWIN_H));
+    inc.ax += (r1.x - inc.ax) * f; inc.az += (r1.z - inc.az) * f; T.scale.setScalar(size); T.rotation.y = Math.atan2(inc.ax, inc.az);
+    T.position.set(headNow.x + inc.ax * lead, inc.y - (lead > 0.6 ? hop : 0), headNow.z + inc.az * lead); better.group.position.set(T.position.x, inc.y - 1.9 * size - 2.2 - 0.23 * Math.hypot(lead, over - 1.9 * size), T.position.z);
+    const k = clamp(t / 15, 0, 1), up = 0.38 + 0.45 * k; P.visible = inc.hit < 0 && t < 15;
+    if (P.visible) { P.position.copy(headNow).addScaledVector(r1.set(inc.fx * Math.cos(up), Math.sin(up), inc.fz * Math.cos(up)), 330); P.lookAt(headNow); P.rotateZ(Math.sin(t * 2) * 0.12); P.scale.setScalar(30 + 200 * k * k); P.material.opacity = clamp((15 - t) / 2.5, 0, 1); }
+    clouds.position.y = inc.hit < 0 ? Math.min(600, Math.max(0, t - 2) ** 2 * 5) : Math.max(0, clouds.position.y - dt * 80);
+    incRed = inc.hit < 0 ? Math.min(0.8, incRed + dt * 0.16) : Math.max(0, incRed - dt * 0.2);
+  } else if (incRed > 0 || clouds.position.y > 0) { incRed = Math.max(0, incRed - dt * 0.3); clouds.position.y = Math.max(0, clouds.position.y - dt * 80); }
+  if (incRed > 0 && ko <= 0) {
+    const c = scene.fog.color.lerp(RED_SKY, incRed), k = Math.min(1, incRed * 1.3); scene.background.setRGB(crush(c.r), crush(c.g), crush(c.b));
+    scene.fog.far += (62 - scene.fog.far) * k; scene.fog.near += (14 - scene.fog.near) * k; ambient.intensity = Math.max(ambient.intensity, 0.7 * k); sunLight.intensity *= 1 - 0.75 * k;
+  }
+}
+// a button for it. (why is there a button for it)
+function endWorld() { if (inc) say('ONE AT A TIME', 'there is a line'); else wantInc = true; }
+const doom = put(new THREE.Mesh(unitBox, flat(null, 0xff0000)), INC[0], 0.88, INC[1]); doom.scale.set(0.5, 0.16, 0.5);
+uses.push({ p: new V3(INC[0], 0.96, INC[1]), r: 0.38, sign: board3('END THE UNIVERSE', INC[0], 1.6, INC[1] - 0.1, 1.5, 0.5, turnTo(...INC), '#000', '#f00'), fn: endWorld });
+addEventListener('keydown', e => { if (e.code === 'KeyI' && !e.repeat && started) endWorld(); });
+
 function rageBegin() {
   later(0.7, () => say('TRY NOT TO GET MAD', 'difficulty: easy (for gary)', 3)); later(4.4, () => speak(nearest(90), any(['oh no. u again', 'ez', 'is this the new one', 'this will not take long'])));
   if (dodges) later(7.5, () => baited('play'));
-  chatWait = 9; baitWait = 13;
+  chatWait = 9; baitWait = 13; incWait = 80;
 }
-function rageMode() { if (pop) popHide(); sayT = 0; sayPanel.visible = false; ['say', 'sub'].forEach(k => { $(k).style.display = 'none'; }); subNow = ''; if (bubs.made) bubs().forEach(b => { b.t = 0; b.m.visible = false; b.el.style.display = 'none'; }); }
+function rageMode() { stopInc(); if (pop) popHide(); sayT = 0; sayPanel.visible = false; ['say', 'sub'].forEach(k => { $(k).style.display = 'none'; }); subNow = ''; if (bubs.made) bubs().forEach(b => { b.t = 0; b.m.visible = false; b.el.style.display = 'none'; }); }
 // nobody can hear you
 addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && started) toast('<b>chat:</b> you are muted. reason: losing.'); });
 // leaving is also a reason
